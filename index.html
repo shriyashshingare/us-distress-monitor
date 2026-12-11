@@ -1435,7 +1435,7 @@ dash.calc('recent_flags', {
   // summary card in the Company file
   dash.draw('co-pov', (el) => { const c = S.co(); el.replaceChildren(); const p = S.povFor(c);
     if (p === 'loading') { S.placeholder(el, dash.data('povs').status === 'error' ? 'error' : 'ok', 'Loading Point of View…'); return; }
-    if (!p) { const q = document.createElement('p'); q.className = 'dm-muted'; q.textContent = 'No Point of View yet: they are written each Saturday for companies that are stressed or worse, or short of funding.'; el.appendChild(q); return; }
+    if (!p) { const q = document.createElement('p'); q.className = 'dm-muted'; q.textContent = 'No Point of View yet for this company. The Saturday refresh writes one, with the full capital structure and liquidity section, for every listed company.'; el.appendChild(q); return; }
     if (p.unpublished) { const q = document.createElement('p'); q.className = 'dm-muted'; q.textContent = unpubText(p); el.appendChild(q); return; }
     { const sl = stateLine(p); if (sl) { const r = document.createElement('p'); r.className = 'pv-reviewed'; r.textContent = sl; el.appendChild(r); } }
     if (p.period || p.source) { const m = document.createElement('p'); m.className = 'dm-pov-meta'; m.textContent = [p.period, p.source].filter(Boolean).join(' · '); el.appendChild(m); }
@@ -1705,7 +1705,7 @@ dash.calc('recent_flags', {
     const kick = mk('p', 'pv-kick'); kick.append(mk('b', null, 'Point of View'), mk('span', null, c.sector), mk('span', 'dm-pill' + (DMSTAGE.sev(c) ? ' red' : ''), c.tier));
     const h1 = mk('h1', 'pv-title', c.name); h1.appendChild(mk('span', null, c.ticker));
     head.append(kick, h1);
-    if (!p) { head.appendChild(mk('p', 'pv-dek', 'No Point of View yet: they are written each Saturday for companies that are stressed or worse, or short of funding.')); el.appendChild(head); return; }
+    if (!p) { head.appendChild(mk('p', 'pv-dek', 'No Point of View yet for this company. The Saturday refresh writes one, with the full capital structure and liquidity section, for every listed company.')); el.appendChild(head); return; }
     if (p.unpublished) { head.appendChild(mk('p', 'pv-dek', unpubText(p))); el.appendChild(head); return; }
     const M = p.mbb || null;
     if (M && M.gt) { const g = mk('div', 'mb-gt'); g.style.margin = '6px 0 0'; g.append(mk('p', 'lbl', 'Our view'), mk('h2', null, M.gt)); head.appendChild(g); }
@@ -1885,7 +1885,7 @@ dash.calc('recent_flags', {
     const k = shardOf(c.cik);
     if (!cache[k]) { load(c.cik); S.placeholder(el, 'ok', 'Loading statements…'); return; }
     const co = cache[k][String(c.cik)];
-    if (!co || !co[st.per] || !co[st.per].end || !co[st.per].end.length) { S.placeholder(el, 'ok', c.score >= 4 ? 'No XBRL statements found for this company.' : 'Statements are pulled for flagged companies only.'); return; }
+    if (!co || !co[st.per] || !co[st.per].end || !co[st.per].end.length) { S.placeholder(el, 'ok', c.score >= 4 ? 'No XBRL statements found for this company.' : 'Statements for this company arrive with the Saturday refresh, which now covers every listed company.'); return; }
     const blk = co[st.per], ends = blk.end; let rows = (blk[st.st] || []).map((r) => ({ name: r[0], vals: r[1] }));
     const get = (n) => (rows.find((r) => r.name === n) || {}).vals;
     if (st.st === 'pl') { const rev = get('Revenue'); if (rev) {
@@ -2044,7 +2044,7 @@ dash.calc('recent_flags', {
     if (!c) { S.placeholder(root, dash.data('companies').status); return; }
     if (cache[c.cik] === undefined) { load(c.cik); S.placeholder(root, 'ok', 'Loading filings…'); return; }
     const d = cache[c.cik];
-    if (!d || (!d.q && !d.k)) { S.placeholder(root, 'ok', c.score >= 4 ? 'No 10-Q or 10-K text was found for this company (foreign filers and new listings may have none yet).' : 'Filing text is extracted for flagged companies only.'); return; }
+    if (!d || (!d.q && !d.k)) { S.placeholder(root, 'ok', c.score >= 4 ? 'No 10-Q or 10-K text was found for this company (foreign filers and new listings may have none yet).' : 'Filing text for this company arrives with the Saturday refresh, which now covers every listed company.'); return; }
     if (ob) ob.hidden = false;
     const k = d.q ? 'q' : 'k', f = d[k];
     const line = el('div', 'fl-meta');
@@ -2062,7 +2062,7 @@ dash.calc('recent_flags', {
     if (fl.cik !== c.cik) { fl.cik = c.cik; fl.form = 'q'; fl.table = 0; fl.filter = ''; fl.open = null; }
     if (cache[c.cik] === undefined) { load(c.cik); pickBar(null); if (meta) meta.textContent = ''; S.placeholder(root, 'ok', 'Loading filings…'); root.dataset.key = ''; return; }
     const d = cache[c.cik];
-    if (!d || (!d.q && !d.k)) { pickBar(null); if (meta) meta.textContent = ''; S.placeholder(root, 'ok', c.score >= 4 ? 'No 10-Q or 10-K text was found for this company (foreign filers and new listings may have none yet).' : 'Filing text is extracted for flagged companies only.'); return; }
+    if (!d || (!d.q && !d.k)) { pickBar(null); if (meta) meta.textContent = ''; S.placeholder(root, 'ok', c.score >= 4 ? 'No 10-Q or 10-K text was found for this company (foreign filers and new listings may have none yet).' : 'Filing text for this company arrives with the Saturday refresh, which now covers every listed company.'); return; }
     if (!d[fl.form]) fl.form = d.q ? 'q' : 'k';
     const key = c.cik + fl.form;
     if (root.dataset.key === key && root.childElementCount) return;   // keep the chosen table on resize

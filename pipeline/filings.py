@@ -467,12 +467,15 @@ def main():
     ap.add_argument("--since-days", type=int, default=0)
     ap.add_argument("--ciks", default="")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--all", action="store_true", help="every company with a profile, not only flagged ones")
+    ap.add_argument("--shards", default="", help="only companies whose cik mod 160 falls in this range, e.g. 0-39; only those fl_ files are written (keeps memory down)")
+    ap.add_argument("--rest-out", default="", help="with --all: write companies that are not flagged here instead of --out")
     a = ap.parse_args()
     UA = f"US Distress Monitor research {a.email}"
     prof = json.load(open(a.profiles))
     comp = json.load(open(a.companies))
     flagged = {str(r["cik"]) for r in comp if r.get("tier") in ("Severe", "High", "Defaulted", "Restructuring", "Distressed", "Stressed")}
-    todo = {c: p for c, p in prof.items() if c in flagged}
+    todo = {c: p for c, p in prof.items() if a.all or c in flagged}
     if a.ciks:
         want = set(a.ciks.split(","))
         todo = {c: p for c, p in prof.items() if c in want}
@@ -480,6 +483,10 @@ def main():
         cut = (dt.date.today() - dt.timedelta(days=a.since_days)).isoformat()
         todo = {c: p for c, p in todo.items()
                 if any((p.get("latest") or {}).get(f, {}).get("date", "") >= cut for f in ("10-Q", "10-K"))}
+    rng = range(NSHARD)
+    if a.shards:
+        lo, hi = (int(x) for x in a.shards.split("-")); rng = range(lo, hi + 1)
+        todo = {c: p for c, p in todo.items() if int(c) % NSHARD in rng}
     print("companies", len(todo), flush=True)
     shards, done, t0 = {}, 0, time.time()
     with ThreadPoolExecutor(a.workers) as ex:
@@ -490,10 +497,16 @@ def main():
             if done % 25 == 0:
                 print(f"{done}/{len(todo)} {time.time() - t0:.0f}s", flush=True)
     n = 0
-    for k in range(NSHARD):
-        with open(os.path.join(a.out, f"fl_{k:03d}.json"), "w") as f:
-            json.dump(shards.get(k, {}), f, separators=(",", ":"), ensure_ascii=False)
-        n += len(shards.get(k, {}))
+    outs = [(a.out, lambda c: True)]
+    if a.rest_out:
+        os.makedirs(a.rest_out, exist_ok=True)
+        outs = [(a.out, lambda c: c in flagged), (a.rest_out, lambda c: c not in flagged)]
+    for root, keep in outs:
+        for k in rng:
+            part = {c: v for c, v in shards.get(k, {}).items() if keep(c)}
+            with open(os.path.join(root, f"fl_{k:03d}.json"), "w") as f:
+                json.dump(part, f, separators=(",", ":"), ensure_ascii=False)
+            n += len(part)
     print("written", n, "companies in", NSHARD, "files", flush=True)
     print("done", flush=True)
 

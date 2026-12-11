@@ -377,9 +377,12 @@ def main():
     ap.add_argument("--data", required=True, help="folder with companies/events/news/profiles/st_XX json")
     ap.add_argument("--filings", required=True, help="folder with fl_XXX.json")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--filings-extra", action="append", default=[], help="another folder with fl_ shards (repeatable)")
+    ap.add_argument("--all", action="store_true", help="write a Point of View for every company, not only flagged ones")
     a = ap.parse_args()
     J = lambda n: json.load(open(os.path.join(a.data, n)))
-    comp = [c for c in J("companies.json") if c.get("tier") in ("Severe", "High", "Defaulted", "Restructuring", "Distressed", "Stressed")]
+    comp = [c for c in J("companies.json") if a.all or c.get("tier") in ("Severe", "High", "Defaulted", "Restructuring", "Distressed", "Stressed")]
+    comp.sort(key=lambda c: (int(c["cik"]) % 160, int(c["cik"])))
     prof = J("profiles.json")
     evs, news = {}, {}
     for e in J("events.json"):
@@ -389,15 +392,23 @@ def main():
     st = {}
     for f in glob.glob(os.path.join(a.data, "st_*.json")):
         st.update(json.load(open(f)))
-    fl = {}
-    for f in glob.glob(os.path.join(a.filings, "fl_*.json")):
-        fl.update(json.load(open(f)))
+    _flc = {}
+    def flget(k):  # one shard at a time: the extracts for every company do not fit in memory at once
+        i = int(k) % 160
+        if i not in _flc:
+            _flc.clear(); d = {}
+            for root in [a.filings] + a.filings_extra:
+                p = os.path.join(root, f"fl_{i:03d}.json")
+                if os.path.exists(p):
+                    d.update(json.load(open(p)))
+            _flc[i] = d
+        return _flc[i].get(k)
     today = dt.date.today().isoformat()
     shards, n, errs = {}, 0, 0
     for c in comp:
         k = str(c["cik"])
         try:
-            p = build(c, st.get(k), fl.get(k), prof.get(k), sorted(evs.get(c["cik"], []), key=lambda e: e["date"], reverse=True),
+            p = build(c, st.get(k), flget(k), prof.get(k), sorted(evs.get(c["cik"], []), key=lambda e: e["date"], reverse=True),
                       sorted(news.get(c["cik"], []), key=lambda x: x.get("date") or "", reverse=True), today)
         except Exception as e:  # keep going
             errs += 1
