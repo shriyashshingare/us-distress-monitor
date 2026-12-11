@@ -231,6 +231,11 @@ body{margin:0;background:color-mix(in srgb,var(--color-bg) 90%,#c8b48a);overflow
 .dm-feed { list-style: none; margin: 0; padding: 0; }
 .dm-feed li { display: grid; grid-template-columns: 76px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--dm-rule); font-size: 14px; line-height: 1.4; }
 .dm-feed li:last-child { border-bottom: 0; }
+.nw-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.nw-head{margin:8px 0 4px}
+.dm-feed li.dm-muted{display:block}
+.nw-list{max-height:520px;overflow-y:auto}
+.nw-sep{display:block!important;font-size:12px;letter-spacing:.04em;color:var(--dm-muted);padding:12px 0 4px!important;border-bottom:1px solid var(--dm-rule)}
 .dm-feed .d { color: var(--dm-muted); font-family: var(--dm-cond); font-size: 13px; }
 .dm-feed a { color: inherit; }
 /* company head */
@@ -670,9 +675,9 @@ body{background:light-dark(#ffffff,#0f1722)}
         <ul class="dm-feed" data-draw="co-events" data-source="events"></ul>
       </div>
       <div class="dm-card" id="co-news">
-        <h3>News flow, last 30 days</h3>
-        <p class="dm-sub">Headlines from Google News. Red = negative keywords, R = rating action.</p>
-        <ul class="dm-feed" data-draw="co-news" data-source="news"></ul>
+        <h3>News flow</h3><div class="nw-head"><div class="dm-seg" role="group" aria-label="News window" id="nw-win"><button type="button" class="dm-segb" data-nw="30" aria-pressed="true">30 days</button><button type="button" class="dm-segb" data-nw="90" aria-pressed="false">90 days</button><button type="button" class="dm-segb" data-nw="180" aria-pressed="false">180 days</button></div></div>
+        <p class="dm-sub" id="nw-sum">Headlines from Google News. Red = negative keywords, R = rating action.</p>
+        <ul class="dm-feed nw-list" data-draw="co-news" data-source="news"></ul>
       </div>
     </div>
 
@@ -1066,61 +1071,79 @@ dash.calc('recent_flags', {
   S.bsDate = (c) => { if (!c || !c.bs_period) return null; const y = +c.bs_period.slice(0, 4), qn = +c.bs_period.slice(-1);
     const cal = new Date(Date.UTC(y, 3 * qn, 0)); const st = S.stmt ? S.stmt(c.cik) : null; const ends = st && st.q ? st.q.end : [];
     for (let i = ends.length - 1; i >= 0; i--) { const d = new Date(ends[i] + 'T00:00:00Z'); if (Math.abs(d - cal) <= 45 * 864e5) return d; } return cal; };
-  dash.draw('co-asof', (el) => { const c = S.co(); const d = S.bsDate(c);
-    el.textContent = d ? `Balance-sheet figures as at ${d.getUTCDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]} ${d.getUTCFullYear()}, the latest quarter in SEC XBRL data. Flows (margins, coverage, cash flow) cover the last four quarters.` : ''; });
-  // Key figures, with fallbacks from the company's own statements when the screen value is missing,
-  // and a short reason instead of a bare dash when a figure cannot be computed.
+  // ---- the latest filed report: every figure in the key-figures strip comes from it
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dstr = (iso) => { const d = new Date(iso + 'T00:00:00Z'); return isNaN(d) ? iso : `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  S.latestReport = (c) => { if (!c) return null; const st = S.stmt ? S.stmt(c.cik) : null; const q = st && st.q; if (!q || !q.end) return st === null ? 'loading' : null;
+    const row = (n) => { for (const sec of ['pl', 'bs', 'cf']) { const r = (q[sec] || []).find((x) => x[0] === n); if (r) return r[1]; } return null; };
+    let L = -1; for (let i = q.end.length - 1; i >= 0; i--) { if (['Revenue', 'Operating income', 'Cash & equivalents', 'Total assets'].some((n) => { const v = row(n); return v && v[i] != null; })) { L = i; break; } }
+    if (L < 0) return null;
+    const e = new Date(q.end[L] + 'T00:00:00Z'); let P = -1;
+    for (let j = L - 1; j >= 0; j--) { const d = new Date(q.end[j] + 'T00:00:00Z'); if (Math.abs((e - d) / 864e5 - 365) <= 25) { P = j; break; } }
+    const v = (n, i) => { const r = row(n); return r && i >= 0 && r[i] != null ? r[i] : null; };
+    const pr = dash.data('profiles'); const lt = pr.status === 'ok' && pr.data && pr.data[String(c.cik)] ? pr.data[String(c.cik)].latest || {} : {};
+    let form = null, filed = null, url = null; ['10-Q', '10-K'].forEach((f) => { if (lt[f] && lt[f].date && (!filed || lt[f].date > filed)) { form = f; filed = lt[f].date; url = lt[f].url; } });
+    return { end: q.end[L], pend: P >= 0 ? q.end[P] : null, form, filed, url, v: (n) => v(n, L), p: (n) => v(n, P) }; };
+  S.lq = (c) => { const R = S.latestReport(c); if (!R || R === 'loading') return null;
+    const v = R.v, p = R.p; const cash = c.cash != null ? c.cash : v('Cash & equivalents'), debt = c.total_debt, std = c.st_debt != null ? c.st_debt : v('Short-term debt');
+    const rev = v('Revenue'), revp = p('Revenue'), op = v('Operating income'), opp = p('Operating income'), da = v('Depreciation & amortisation'), it = v('Interest expense');
+    const ocf = v('Operating cash flow'), cpx = v('Capital expenditure');
+    const eb = op != null ? (op + (da || 0)) * 4 : null; const burn = ocf != null ? -(ocf - (cpx || 0)) : null;
+    return { R, cash, debt, std, ic: op != null && it ? op / it : null, opNeg: op != null && op < 0,
+      nl: eb != null && eb > 0 && debt != null ? (debt - (cash || 0)) / eb : null, ebNeg: eb != null && eb <= 0,
+      rg: rev != null && revp ? rev / revp - 1 : null, om: op != null && rev ? op / rev : null, omp: opp != null && revp ? opp / revp : null,
+      runway: burn != null && burn > 0 && cash != null ? cash / burn * 3 : null, burnPos: burn != null && burn > 0 }; };
+  dash.draw('co-asof', (el) => { const c = S.co(); el.replaceChildren(); const R = S.latestReport(c); if (!R || R === 'loading') { const d = S.bsDate(c); el.textContent = d ? `Balance sheet as at ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}.` : ''; return; }
+    const lead = document.createElement('b'); lead.textContent = 'From the latest filed report: ';
+    const src = R.form ? `Form ${R.form} filed ${dstr(R.filed)}, ` : '';
+    const a = R.url && S.safeUrl(R.url) ? document.createElement('a') : null;
+    el.append(lead);
+    if (a) { a.href = S.safeUrl(R.url); a.target = '_blank'; a.rel = 'noopener'; a.textContent = src.replace(/, $/, ''); el.append(a, document.createTextNode(', ')); } else el.append(document.createTextNode(src));
+    el.append(document.createTextNode(`quarter ended ${dstr(R.end)}. Income and cash flow are for that quarter alone, compared with the same quarter a year earlier${R.pend ? ' (' + dstr(R.pend) + ')' : ''}; debt, cash and ratios use its balance sheet.`)); });
+  // Key figures, all from the latest filed quarter
   dash.draw('co-kpis', (el) => {
     const c = S.co(); el.replaceChildren(); if (!c) return;
-    const st = S.stmt ? S.stmt(c.cik) : null, q = st && st.q, a = st && st.a;
-    const ser = (blk, n) => { if (!blk) return null; for (const sec of ['pl', 'bs', 'cf']) { const r = (blk[sec] || []).find((x) => x[0] === n); if (r) return r[1]; } return null; };
-    const ttm = (n) => { const v = ser(q, n); if (!v || v.length < 4) return null; const l = v.slice(-4); return l.some((x) => x == null) ? null : l.reduce((s, x) => s + x, 0); };
-    const rev = ttm('Revenue'), op = ttm('Operating income'), pre = ttm('Pre-tax income'), da = ttm('Depreciation & amortisation'), int = ttm('Interest expense'), fcf = ttm('Free cash flow');
-    const debt = c.total_debt, cash = c.cash;
-    const out = {};
+    const R = S.latestReport(c); const out = {};
     const put = (k, val, note, tip) => { out[k] = { val, note, tip }; };
-    // net leverage
-    // one value everywhere: net leverage comes only from the screen (which already applies the fallbacks)
-    const LEVF = 'Net leverage = (total debt − cash) ÷ EBITDA, where EBITDA = operating income + D&A over the last twelve months.';
-    const levShort = (n) => !n ? null : /EBITDA = EBIT only/.test(n) ? 'no D&A tagged' : /EBIT = /.test(n) ? 'EBIT rebuilt' : /D&A from FY/.test(n) ? n.match(/D&A from FY\d+/)[0] : /D&A = /.test(n) ? 'D&A = dep. + amort.' : /debt from/.test(n) ? 'combined debt tag' : 'fallback';
-    if (c.net_leverage != null) put('nl', F.x(c.net_leverage), levShort(c.lev_note), c.lev_note ? LEVF + ' Fallback used: ' + c.lev_note + '.' : LEVF);
-    else if (c.ebitda_ttm != null && c.ebitda_ttm <= 0) put('nl', 'n/m', 'EBITDA negative', 'Net debt to EBITDA is not meaningful when EBITDA is zero or negative. ' + LEVF);
-    else if (c.total_debt == null) put('nl', 'n/a', 'debt not tagged', 'No debt line is tagged in the company XBRL data, including the combined-debt fallback. ' + LEVF);
-    else put('nl', 'n/a', 'EBITDA not tagged', 'Operating income, pre-tax income and net income are not tagged for the last twelve months. ' + LEVF);
-    // interest cover
-    if (c.int_coverage != null) put('ic', c.int_coverage < 0 ? 'Negative' : F.x(c.int_coverage), c.int_coverage < 0 ? 'operating loss' : null);
-    else { const o = c.op_income_ttm != null ? c.op_income_ttm : op, i = c.interest_ttm != null ? c.interest_ttm : int;
-      if (o != null && i) put('ic', o < 0 ? 'Negative' : F.x(o / i), o < 0 ? 'operating loss' : 'from statements', 'Computed from the last four quarters in the company XBRL statements.');
-      else put('ic', 'n/a', i ? 'op. income not tagged' : 'interest not tagged', 'The company does not tag operating income or interest expense in a standard XBRL line.'); }
-    // Altman Z''
-    if (c.altman_z2 != null) put('z', F.n1(c.altman_z2), c.altman_z2 < 1.1 ? 'distress zone' : c.altman_z2 < 2.6 ? 'grey zone' : 'safe zone');
-    else put('z', 'n/a', 'inputs not tagged', "Altman Z'' needs working capital, retained earnings, operating income, equity and liabilities; at least one is not tagged.");
-    // cash runway
-    const f4 = c.fcf != null ? c.fcf : fcf;
-    if (c.runway_months != null) put('rw', F.mo(c.runway_months), 'at current burn');
-    else if (f4 != null && f4 >= 0) put('rw', 'No burn', 'FCF positive', 'Free cash flow over the last four quarters is positive, so there is no cash runway to count down.');
-    else put('rw', 'n/a', 'cash flow not tagged', 'Free cash flow is not available from the company XBRL data.');
-    // due in 24 months
-    if (c.due_24m != null) put('d24', F.usd(c.due_24m), cash != null && c.due_24m > cash ? 'exceeds cash' : null);
-    else put('d24', 'n/a', 'schedule not tagged', 'The debt maturity schedule is only read from standard 10-K XBRL tags, and this company does not tag it. Check the debt note in Inside the filings.');
-    // CCC
+    const has = R && R !== 'loading';
+    const g = (n) => has ? R.v(n) : null, gp = (n) => has ? R.p(n) : null;
+    const debt = c.total_debt, cash = c.cash != null ? c.cash : g('Cash & equivalents');
+    const std = c.st_debt != null ? c.st_debt : g('Short-term debt');
+    const rev = g('Revenue'), revp = gp('Revenue'), op = g('Operating income'), opp = gp('Operating income'), da = g('Depreciation & amortisation'), it = g('Interest expense');
+    const ocf = g('Operating cash flow'), cpx = g('Capital expenditure');
+    const QN = 'For the latest quarter only, from the company XBRL data in its latest 10-Q or 10-K.';
+    // net leverage, on the latest quarter's EBITDA annualised
+    if (op != null && debt != null) { const eb = (op + (da || 0)) * 4;
+      if (eb <= 0) put('nl', 'n/m', 'EBITDA negative', 'Net debt to EBITDA is not meaningful when EBITDA is zero or negative. ' + QN);
+      else put('nl', F.x((debt - (cash || 0)) / eb), 'latest quarter x4', 'Net leverage = (total debt − cash) ÷ (latest quarter operating income + D&A, times four). ' + QN); }
+    else if (!has) put('nl', c.net_leverage != null ? F.x(c.net_leverage) : 'n/a', 'loading quarter…');
+    else put('nl', 'n/a', debt == null ? 'debt not tagged' : 'op. income not tagged');
+    // interest cover, latest quarter
+    if (op != null && it) put('ic', op < 0 ? 'Negative' : F.x(op / it), op < 0 ? 'operating loss' : 'latest quarter', 'Operating income ÷ interest expense in the latest quarter. ' + QN);
+    else if (op != null && !it) put('ic', 'No interest', 'none reported', 'No interest expense is tagged for the latest quarter.');
+    else put('ic', 'n/a', has ? 'not tagged' : 'loading quarter…');
+    // Altman Z'' (balance-sheet based)
+    if (c.altman_z2 != null) put('z', F.n1(c.altman_z2), c.altman_z2 < 1.1 ? 'distress zone' : c.altman_z2 < 2.6 ? 'grey zone' : 'safe zone', "Altman Z'' (book-value version) on the latest balance sheet.");
+    else put('z', 'n/a', 'inputs not tagged');
+    // cash runway on the latest quarter's burn
+    if (ocf != null) { const burn = -(ocf - (cpx || 0));
+      if (burn <= 0) put('rw', 'No burn', 'cash positive in quarter', 'Operating cash flow covered capex in the latest quarter.');
+      else if (cash != null) put('rw', F.mo(cash / burn * 3), 'at latest quarter burn', 'Cash ÷ (operating cash outflow + capex in the latest quarter), in months. ' + QN); else put('rw', 'n/a', 'cash not tagged'); }
+    else put('rw', 'n/a', has ? 'cash flow not tagged' : 'loading quarter…');
+    // debt due within a year, from the latest balance sheet
+    if (std != null) put('d12', F.usd(std), cash != null && std > cash ? 'exceeds cash' : 'current portion', 'Short-term debt and current maturities on the latest balance sheet.');
+    else put('d12', 'n/a', 'not tagged', 'No short-term debt or current-maturities line is tagged on the latest balance sheet.');
+    // cash conversion cycle
     if (c.ccc != null && Math.abs(c.ccc) < 1000) put('ccc', F.days(c.ccc), c.ccc_change != null && Math.abs(c.ccc_change) >= 1 ? (c.ccc_change > 0 ? '+' : '') + c.ccc_change.toFixed(0) + 'd YoY' : null);
-    else put('ccc', 'n/a', 'not meaningful', 'Receivables, inventory or payables are not tagged, or the business has no meaningful working-capital cycle (e.g. banks, utilities, software).');
-    // revenue growth
-    if (c.rev_growth != null) put('rg', F.pct(c.rev_growth), 'TTM vs prior TTM');
-    else { const v = ser(q, 'Revenue'); const ya = ser(a, 'Revenue');
-      if (v && v.length >= 5 && v[4] > 0 && v[0] > 0) put('rg', F.pct(v[4] / v[0] - 1), 'latest quarter YoY', 'Prior-year trailing revenue is incomplete, so this compares the latest quarter with the same quarter a year earlier.');
-      else if (ya && ya.length >= 2 && ya[ya.length - 1] > 0 && ya[ya.length - 2] > 0) put('rg', F.pct(ya[ya.length - 1] / ya[ya.length - 2] - 1), 'last fiscal year', 'Compares the last two full fiscal years.');
-      else put('rg', 'n/a', 'revenue not tagged', 'Revenue is not tagged consistently in the company XBRL data.'); }
-    // operating margin
-    if (c.op_margin != null) put('om', F.pct(c.op_margin), c.op_margin_prev != null ? F.pts(c.op_margin - c.op_margin_prev) + ' YoY' : null);
-    else if (op != null && rev) put('om', F.pct(op / rev), 'from statements', 'Computed from the last four quarters in the company XBRL statements.');
-    else if (pre != null && rev) put('om', F.pct(pre / rev), 'pre-tax margin', 'The company does not report an operating income line, so this shows pre-tax margin over the last four quarters.');
-    else put('om', 'n/a', 'op. income not tagged', 'Operating income is not tagged in the company XBRL data.');
-    const qlab = (p) => p ? 'Q' + p.slice(-1) + ' ' + p.slice(0, 4) : '';
-    const dnote = c.debt_period && c.debt_period !== c.bs_period ? { note: 'as at ' + qlab(c.debt_period), tip: 'Debt is not tagged in the latest quarter, so this is the most recent quarter that tags it.' } : {};
-    const k = [['Total debt', { val: F.usd(debt), ...dnote }], ['Cash', { val: F.usd(cash) }], ['Net leverage', out.nl], ['Interest cover', out.ic], ["Altman Z''", out.z],
-      ['Cash runway', out.rw], ['Due in 24m', out.d24], ['Cash cycle (CCC)', out.ccc], ['Rev. growth', out.rg], ['Op. margin TTM', out.om]];
+    else put('ccc', 'n/a', 'not meaningful', 'Receivables, inventory or payables are not tagged, or the business has no meaningful working-capital cycle.');
+    // revenue growth: latest quarter vs the same quarter a year earlier
+    if (rev != null && revp) put('rg', F.pct(rev / revp - 1), 'vs same quarter last year', 'Latest quarter revenue against the same quarter a year earlier. ' + QN);
+    else put('rg', 'n/a', rev == null ? (has ? 'revenue not tagged' : 'loading quarter…') : 'no prior-year quarter');
+    // operating margin: latest quarter
+    if (op != null && rev) { const m = op / rev, mp = opp != null && revp ? opp / revp : null; put('om', F.pct(m), mp != null ? F.pts(m - mp) + ' vs last year' : 'latest quarter', 'Operating income ÷ revenue in the latest quarter. ' + QN); }
+    else put('om', 'n/a', has ? 'op. income or revenue not tagged' : 'loading quarter…');
+    const k = [['Total debt', { val: F.usd(debt) }], ['Cash', { val: F.usd(cash) }], ['Due within 12m', out.d12], ['Net leverage', out.nl], ['Interest cover', out.ic],
+      ["Altman Z''", out.z], ['Cash runway', out.rw], ['Cash cycle (CCC)', out.ccc], ['Rev. growth', out.rg], ['Op. margin', out.om]];
     k.forEach(([lab, o]) => { const card = document.createElement('div'); card.className = 'dm-card'; if (o.tip) card.title = o.tip;
       const la = document.createElement('div'); la.className = 'dm-kpi-label'; la.textContent = lab;
       const b = document.createElement('div'); b.className = 'dm-kpi-val' + (o.val === 'n/a' || o.val === 'n/m' ? ' na' : ''); b.style.fontSize = '1.5rem'; b.textContent = o.val;
@@ -1227,13 +1250,31 @@ dash.calc('recent_flags', {
       const b = document.createElement('span'); const u = S.safeUrl(x.url); const a = document.createElement(u ? 'a' : 'span'); a.textContent = `${x.label} (${x.form})`; if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; }
       b.appendChild(a); li.append(d, b); return li; }, 'No red-flag filings in the lookback windows.'); });
 
-  dash.draw('co-news', (el) => { const r = forCo('news'); if (r.st !== 'ok') { el.replaceChildren(); return; }
-    const rows = r.rows.slice().sort((a, b) => (b.date || '') < (a.date || '') ? -1 : 1);
-    feedList(el, rows, (x) => { const li = document.createElement('li'); const d = document.createElement('span'); d.className = 'd'; d.textContent = F.date(x.date);
+  // news: six months per company from the weekly nw_ shards, plus the daily 30-day pull in news.json
+  const nwCache = {}, nwLoading = {}; let nwWin = 30;
+  const nwShard = (cik) => 'nw_' + String(Number(cik) % 32).padStart(2, '0');
+  const nwGet = (cik) => { const k = nwShard(cik); if (!nwCache[k]) { if (!nwLoading[k]) nwLoading[k] = fetch(k + '.json').then((r) => r.ok ? r.json() : {}).then((j) => { nwCache[k] = j; }).catch(() => { nwCache[k] = {}; }).finally(() => dash.draw('co-news')); return null; } return nwCache[k][String(cik)] || []; };
+  document.querySelectorAll('#nw-win [data-nw]').forEach((b) => b.addEventListener('click', () => { nwWin = Number(b.dataset.nw);
+    document.querySelectorAll('#nw-win [data-nw]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); dash.draw('co-news'); }));
+  dash.draw('co-news', (el) => { const c = S.co(); const r = forCo('news'); if (!c || r.st !== 'ok') { el.replaceChildren(); return; }
+    const six = nwGet(c.cik); const seen = new Set(); const all = [];
+    const add = (x) => { const t = (x.title || '').trim().toLowerCase(); if (!t || seen.has(t)) return; seen.add(t); all.push(x); };
+    r.rows.forEach(add); (six || []).forEach((a) => add({ date: a[0], title: a[1], source: a[2], url: a[3], negative: a[4], rating: a[5] }));
+    const today = new Date(); const cut = new Date(today.getTime() - nwWin * 864e5).toISOString().slice(0, 10);
+    const rows = all.filter((x) => x.date && x.date >= cut).sort((a, b) => (b.date || '') < (a.date || '') ? -1 : 1);
+    const neg = rows.filter((x) => x.negative).length, rat = rows.filter((x) => x.rating).length;
+    { const prev = S.nwStat; S.nwStat = six === null ? null : { total: rows.length, neg, win: nwWin, cik: c.cik }; if (S.mbbDecorate && (!prev || !S.nwStat || prev.total !== S.nwStat.total || prev.win !== S.nwStat.win || prev.cik !== S.nwStat.cik)) requestAnimationFrame(() => S.mbbDecorate()); }
+    const sum = document.getElementById('nw-sum');
+    if (sum) sum.textContent = six === null ? 'Loading six months of headlines…' : `${rows.length} headline${rows.length === 1 ? '' : 's'} in the last ${nwWin} days, ${neg} negative${rat ? ', ' + rat + ' on ratings' : ''}. Google News; red = negative keywords, R = rating action.`;
+    el.replaceChildren();
+    if (!rows.length) { const li = document.createElement('li'); li.className = 'dm-muted'; li.textContent = six === null ? 'Loading…' : `No headlines found in the last ${nwWin} days.`; el.appendChild(li); return; }
+    let lastM = '';
+    rows.forEach((x) => { const m = x.date.slice(0, 7); if (nwWin > 30 && m !== lastM) { lastM = m; const s0 = document.createElement('li'); s0.className = 'nw-sep'; const d0 = new Date(m + '-01T00:00:00Z'); s0.textContent = d0.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }); el.appendChild(s0); }
+      const li = document.createElement('li'); const d = document.createElement('span'); d.className = 'd'; d.textContent = F.date(x.date);
       const b = document.createElement('span'); const u = S.safeUrl(x.url); const a = document.createElement(u ? 'a' : 'span'); a.textContent = x.title; if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; }
       if (x.negative) a.style.color = 'var(--dm-red)';
       const src = document.createElement('span'); src.className = 'dm-muted'; src.textContent = ' · ' + (x.source || '') + (x.rating ? ' · R' : '');
-      b.append(a, src); li.append(d, b); return li; }, 'No headlines pulled for this company. News is fetched for the top flagged names.'); });
+      b.append(a, src); li.append(d, b); el.appendChild(li); }); });
 
   const pvCache = {}, pvLoading = {};
   const pvShard = (cik) => 'pv_' + String(Number(cik) % 32).padStart(2, '0');
@@ -1670,7 +1711,7 @@ dash.calc('recent_flags', {
       const stale = c.due_24m != null && c.total_debt != null && c.due_24m > c.total_debt * 1.1;
       if (stale) add([`The last 10-K maturity schedule (`, ['b', usd(c.due_24m)], ` due in 24 months) is larger than today's reported debt of `, ['b', usd(c.total_debt)], `. The debt has likely been restructured since, so read the latest 10-Q debt note.`]);
       else if (c.due_24m != null && c.cash != null) add(c.due_24m > c.cash ? [['b', usd(c.due_24m)], ` falls due within 24 months against `, ['b', usd(c.cash)], ` of cash (${ratio(c.due_24m, c.cash) ? ratio(c.due_24m, c.cash).toFixed(1) + 'x' : 'n/a'}).`] : [`Cash of `, ['b', usd(c.cash)], ` covers the next 24 months of scheduled maturities.`], c.due_24m <= c.cash);
-      if (c.runway_months != null) add([`At the current free-cash-flow burn, cash lasts about `, ['b', F.mo(c.runway_months)], `.`]); else if (c.fcf > 0) add([`Free cash flow is positive (`, ['b', usd(c.fcf)], ` last fiscal year).`], true);
+      const LQ = S.lq ? S.lq(c) : null; if (LQ && LQ.runway != null) add([`At the latest quarter's cash burn, cash lasts about `, ['b', F.mo(LQ.runway)], `.`]); else if (LQ && LQ.burnPos === false) add([`Operating cash flow covered capex in the latest quarter, so there is no burn to count down.`], true); else if (c.runway_months != null) add([`At the current free-cash-flow burn, cash lasts about `, ['b', F.mo(c.runway_months)], `.`]); else if (c.fcf > 0) add([`Free cash flow is positive (`, ['b', usd(c.fcf)], ` last fiscal year).`], true);
       const stage = sig.chapter11 ? [`In court: bankruptcy 8-K filed `, ['b', d('chapter11')], `.`] : sig.rsa ? [`Deal in motion: restructuring support agreement disclosed `, ['b', d('rsa')], `. Check the terms and who signed.`]
         : sig.forbearance ? [`Lenders standing still: forbearance agreement `, ['b', d('forbearance')], `. Watch the expiry date.`] : sig.missed_interest ? [`Interest payment skipped (`, ['b', d('missed_interest')], `): the grace-period clock is running.`]
         : sig.covenant_breach ? [`Covenant breach disclosed `, ['b', d('covenant_breach')], `: lenders hold the leverage.`] : sig.going_concern ? [`Going-concern doubt flagged `, ['b', d('going_concern')], `, but no formal process disclosed yet.`] : [`No formal restructuring process disclosed yet: a potential early entry point.`];
@@ -1977,7 +2018,7 @@ dash.calc('recent_flags', {
   const SRC = {
     co: 'SEC EDGAR XBRL financial data from the latest 10-Q or 10-K; US Distress Monitor scoring. Debt is short- plus long-term borrowings, excluding leases.',
     ev: 'SEC EDGAR full-text search of 8-K, 10-Q and 10-K filings for distress language.',
-    news: 'Google News headlines for the company over the last 30 days; negative tagged by keyword.',
+    news: 'Google News headlines for the company over the last 30, 90 or 180 days; negative tagged by keyword.',
     sec: 'SEC EDGAR XBRL data, grouped by SIC code into sectors; US Distress Monitor scoring.',
     pov: 'Points of View drafted from the latest 10-Q and 10-K; opinion, not data.'
   };
@@ -2029,6 +2070,18 @@ dash.calc('recent_flags', {
     gt(box, 'Our view', t); });
   dash.draw('co-tree', (box) => { const c = S.co(); box.replaceChildren(); if (!c) return;
     const hi = HL.has(c.sector); const rows = [];
+    const Q = S.lq ? S.lq(c) : null;
+    if (Q) { const per = Q.R.end ? 'the quarter ended ' + (() => { const d = new Date(Q.R.end + 'T00:00:00Z'); return d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()] + ' ' + d.getUTCFullYear(); })() : 'the latest quarter';
+      { const st = (Q.std != null && Q.cash != null && Q.std > Q.cash) || (Q.runway != null && Q.runway < 12) ? 'red' : Q.std != null && Q.cash != null && Q.std > Q.cash * 0.5 ? 'amber' : Q.std == null ? 'grey' : 'green';
+        rows.push(['Can it meet debt due within a year?', Q.std != null ? F.usd(Q.std) : '—', st, (Q.std != null ? `${F.usd(Q.std)} of debt is due within a year against ${F.usd(Q.cash)} of cash` : 'No current debt line tagged on the latest balance sheet') + (Q.runway != null ? `; cash runway ${F.mo(Q.runway)} at the latest quarter's burn.` : Q.burnPos === false ? '; cash flow covered capex in the latest quarter.' : '.')]); }
+      { const v = Q.ic; const st = v == null ? 'grey' : v < 1 ? 'red' : v < 2 ? 'amber' : 'green';
+        rows.push(['Do earnings cover interest?', v == null ? '—' : v < 0 ? 'Negative' : F.x(v), st, v == null ? 'Interest or operating income not tagged for the latest quarter.' : (v < 1 ? 'Operating income does not cover the interest bill' : v < 2 ? 'Thin cushion: a modest earnings fall would leave interest uncovered' : 'Earnings cover interest comfortably') + ` in ${per}.`]); }
+      { const v = Q.nl, hiT = hi ? 8 : 6, md = hi ? 6 : 4; const st = Q.ebNeg ? 'red' : v == null ? 'grey' : v > hiT ? 'red' : v > md ? 'amber' : 'green';
+        rows.push(['Is the debt load sustainable?', Q.ebNeg ? 'Negative EBITDA' : v == null ? '—' : F.x(v), st, Q.ebNeg ? `EBITDA was negative in ${per}, so leverage cannot be measured.` : v == null ? 'Net leverage not available.' : `Net debt to the latest quarter's EBITDA times four; ${hi ? 'capital-heavy sector, so the red line is 8x' : 'red line is 6x'}.`]); }
+      { const g = Q.rg, dm = Q.om != null && Q.omp != null ? Q.om - Q.omp : null; const st = g == null && dm == null ? 'grey' : (g != null && g < 0 && dm != null && dm < -0.03) ? 'red' : ((g != null && g < 0) || (dm != null && dm < 0)) ? 'amber' : 'green';
+        rows.push(['Is the business getting stronger?', g == null ? '—' : (g >= 0 ? '+' : '') + pct(g), st, `Revenue ${g == null ? 'n/a' : (g >= 0 ? 'up ' : 'down ') + pct(Math.abs(g))} on the same quarter last year${Q.om != null ? '; operating margin ' + pct(Q.om) + (dm != null ? ' (' + F.pts(dm) + ')' : '') : ''}.`]); }
+    }
+    if (!Q) {
     { const gap = c.due_24m != null && c.cash != null ? c.due_24m - c.cash : null; const st = c.runway_months != null && c.runway_months < 12 ? 'red' : gap != null && gap > c.cash ? 'red' : gap != null && gap > 0 ? 'amber' : 'green';
       rows.push(['Can it meet the next two years of debt?', c.due_24m != null ? F.usd(c.due_24m) : '—', st, c.due_24m != null ? `${F.usd(c.due_24m)} falls due within 24 months against ${F.usd(c.cash)} of cash${c.runway_months != null ? '; cash runway ' + F.mo(c.runway_months) : ''}.` : 'No maturity schedule in the latest 10-K.']); }
     { const q4 = qOf(c.cik).slice(-4); const qo = q4.length === 4 && q4.every((x) => x.op_income != null && x.interest) ? q4.reduce((t, x) => t + x.op_income, 0) / q4.reduce((t, x) => t + x.interest, 0) : null;
@@ -2043,6 +2096,7 @@ dash.calc('recent_flags', {
       const g = c.rev_growth != null ? c.rev_growth : oiG, gl = c.rev_growth != null ? 'Revenue' : 'Quarterly operating income', dm = c.op_margin != null && c.op_margin_prev != null ? c.op_margin - c.op_margin_prev : null;
       const st = g == null && dm == null ? 'grey' : (g != null && g < 0 && dm != null && dm < -0.03) ? 'red' : ((g != null && g < 0) || (dm != null && dm < 0)) ? 'amber' : 'green';
       rows.push(['Is the business getting stronger?', g == null ? '—' : (g >= 0 ? '+' : '') + pct(g), st, `${gl} ${g == null ? 'n/a' : (g >= 0 ? 'up ' : 'down ') + pct(Math.abs(g))} YoY${c.op_margin != null ? '; operating margin ' + pct(c.op_margin) + (dm != null ? ' (' + F.pts(dm) + ')' : '') : ''}.`]); }
+    }
     { const sig = HARD.filter((k) => c[k]).map((k) => k.replace('sig_', '').replace(/_/g, ' ')); const nn = c.news_total ? c.news_negative / c.news_total : null;
       const st = sig.length ? 'red' : (c.sig_covenant_waiver || (nn != null && nn > 0.3)) ? 'amber' : 'green';
       rows.push(['What are filings and news signalling?', sig.length ? sig.length + ' hard' : c.sig_covenant_waiver ? 'Waiver' : 'None hard', st, sig.length ? 'Filings show: ' + sig.join(', ') + '.' : `No hard distress language in filings${nn != null ? '; ' + pct(nn) + ' of recent headlines negative' : ''}.`]); }
@@ -2077,7 +2131,7 @@ dash.calc('recent_flags', {
     'co-capstruct': () => { const c = S.co(); if (!c) return null; return c.equity != null && c.equity < 0 ? `Debt of ${F.usd(c.total_debt)} sits ahead of negative book equity (${F.usd(c.equity)}): creditors are already exposed` : `Debt of ${F.usd(c.total_debt)} ranks ahead of ${F.usd(c.equity)} of book equity`; },
     'co-maturity': () => { const c = S.co(); if (!c || c.due_24m == null) return null; return c.due_24m > (c.cash || 0) ? `${F.usd(c.due_24m)} falls due within 24 months, ${F.usd(c.due_24m - (c.cash || 0))} more than cash on hand: refinancing is required` : `Cash of ${F.usd(c.cash)} covers the ${F.usd(c.due_24m)} due within 24 months`; },
     'co-flags': () => { const c = S.co(); const e = dash.data('events'); if (!c || e.status !== 'ok') return null; const r = e.data.filter((x) => x.cik === c.cik); return r.length ? `${F.int(r.length)} red-flag filing${r.length === 1 ? '' : 's'} on record; the latest, on ${F.date(r[0].date)}, ${S.SIG[r[0].signal] || r[0].label.toLowerCase()}` : 'No red-flag language in recent filings'; },
-    'co-news': () => { const c = S.co(); if (!c || !c.news_total) return null; return `${F.int(c.news_negative)} of ${F.int(c.news_total)} headlines in the last 30 days were negative`; },
+    'co-news': () => { const n = S.nwStat; if (!n || !n.total) return null; return `${F.int(n.neg)} of ${F.int(n.total)} headlines in the last ${n.win} days were negative`; },
     'co-statements': () => { const c = S.co(); return c ? `${c.name}'s statements as filed, for checking every figure in this diagnostic` : null; },
     'ind-chartcard': () => { const s = dash.data('sectors'); if (s.status !== 'ok') return null; const r = s.data.filter((x) => x.companies >= 10 && x.sector !== 'Unclassified'); const fall = r.filter((x) => x.median_margin != null && x.median_margin_prev != null && x.median_margin < x.median_margin_prev).length;
       const top = r.slice().sort((a, b) => b.flagged_share - a.flagged_share)[0]; const dm = top && top.median_margin != null && top.median_margin_prev != null ? top.median_margin - top.median_margin_prev : null;
