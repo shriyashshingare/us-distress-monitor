@@ -229,7 +229,15 @@ body{margin:0;background:color-mix(in srgb,var(--color-bg) 90%,#c8b48a);overflow
 .dm-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
 /* chips */
 .dm-chip { display: inline-block; font-size: 12px; line-height: 1; padding: 4px 7px; border: 1px solid var(--dm-rule); color: var(--dm-muted); white-space: nowrap; letter-spacing: 0.03em; }
-.dm-chip.t-Severe { border-color: var(--dm-red); color: var(--dm-red); font-weight: 600; }
+.dm-method { margin: 0 0 18px; font-size: 13px; color: var(--dm-muted); max-width: 900px; }
+.dm-method summary { cursor: pointer; color: var(--dm-accent, #1f4fd1); font-weight: 600; }
+.dm-method p, .dm-method li { line-height: 1.5; margin: 6px 0; }
+.dm-method ul { padding-left: 18px; }
+.dm-chip.t-Severe,.dm-chip.t-Defaulted,.dm-chip.t-Restructuring,.dm-chip.t-Distressed { border-color: var(--dm-red); color: var(--dm-red); font-weight: 600; }
+.dm-chip.t-Defaulted,.dm-chip.t-Restructuring { background: color-mix(in srgb, var(--dm-red) 10%, transparent); }
+.dm-chip.t-Stressed,.dm-chip.t-FundingCritical { border-color: var(--dm-amber); color: var(--dm-amber); font-weight: 600; }
+.dm-chip.t-FundingTight,.dm-chip.t-Watch { border-color: var(--dm-rule); color: var(--dm-ink); }
+.dm-chip.t-NotAssessed,.dm-chip.t-Performing { color: var(--dm-muted); }
 .dm-chip.t-High { border-color: var(--dm-amber); color: var(--dm-amber); font-weight: 600; }
 .dm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 /* controls */
@@ -518,23 +526,23 @@ body{background:light-dark(#ffffff,#0f1722)}
     <div class="dm-lead" hidden>
       <article class="dm-lead-story" id="lead" data-draw="lead" data-source="events companies"></article>
       <aside class="dm-rail" id="rail">
-        <div id="kpi-severe"><div class="dm-stat-num dash-skeleton" data-draw="kpi-severe" data-source="tier_counts" data-field="companies" data-where="tier=Severe"></div><div class="dm-stat-cap">Severe · <span data-draw="kpi-severe-debt" data-source="tier_counts" data-field="debt" data-where="tier=Severe">—</span> debt</div></div>
-        <div id="kpi-high"><div class="dm-stat-num dash-skeleton" data-draw="kpi-high" data-source="tier_counts" data-field="companies" data-where="tier=High"></div><div class="dm-stat-cap">High · <span data-draw="kpi-high-debt" data-source="tier_counts" data-field="debt" data-where="tier=High">—</span> debt</div></div>
+        <div id="kpi-severe"><div class="dm-stat-num dash-skeleton" data-draw="kpi-severe" data-source="tier_counts" data-field="companies" data-where="tier=Severe"></div><div class="dm-stat-cap">Distressed or worse · <span data-draw="kpi-severe-debt" data-source="tier_counts" data-field="debt" data-where="tier=Severe">—</span> debt</div></div>
+        <div id="kpi-high"><div class="dm-stat-num dash-skeleton" data-draw="kpi-high" data-source="tier_counts" data-field="companies" data-where="tier=High"></div><div class="dm-stat-cap">Stressed · <span data-draw="kpi-high-debt" data-source="tier_counts" data-field="debt" data-where="tier=High">—</span> debt</div></div>
         <div id="kpi-new"><div class="dm-stat-num dash-skeleton" data-draw="kpi-new" data-source="recent_flags" data-field="filings" data-row="0"></div><div class="dm-stat-cap">Red-flag filings this week</div></div>
         <div id="kpi-bk"><div class="dm-stat-num dash-skeleton" data-draw="kpi-bk" data-source="recent_flags" data-field="bankruptcies" data-row="0"></div><div class="dm-stat-cap">Bankruptcy 8-Ks, 90 days</div></div>
       </aside>
     </div>
-    <p class="dm-takeaway" id="takeaway" hidden><b data-draw="tk-flagged" data-source="tier_counts" data-field="companies" data-where="tier=Flagged" class="dash-skeleton"></b> of <span data-draw="tk-universe" data-source="tier_counts" data-field="companies" data-where="tier=All" class="dash-skeleton"></span> covered companies score High or Severe, carrying <b data-draw="tk-debt" data-source="tier_counts" data-field="debt" data-where="tier=Flagged" class="dash-skeleton"></b> of debt.</p>
+    <p class="dm-takeaway" id="takeaway" hidden><b data-draw="tk-flagged" data-source="tier_counts" data-field="companies" data-where="tier=Flagged" class="dash-skeleton"></b> of <span data-draw="tk-universe" data-source="tier_counts" data-field="companies" data-where="tier=All" class="dash-skeleton"></span> covered companies are stressed or worse, carrying <b data-draw="tk-debt" data-source="tier_counts" data-field="debt" data-where="tier=Flagged" class="dash-skeleton"></b> of debt.</p>
 
     <div class="dm-grid dm-two">
       <div class="dm-card" id="biggest">
         <h3>Most debt at risk</h3>
-        <p class="dm-sub">Severe-tier companies ranked by total debt. Click a bar to open the company file.</p>
+        <p class="dm-sub">Distressed, restructuring and defaulted companies ranked by total debt. Click a bar to open the company file.</p>
         <div class="dm-chart" data-draw="ch-biggest" data-source="companies"></div>
       </div>
       <div class="dm-card" id="ov-sectors">
         <h3>Where the stress sits</h3>
-        <p class="dm-sub">Debt carried by High and Severe companies, by sector.</p>
+        <p class="dm-sub">Debt carried by companies that are stressed or worse, by sector.</p>
         <div class="dm-chart" data-draw="ch-sectors" data-source="sectors"></div>
       </div>
     </div>
@@ -554,10 +562,12 @@ body{background:light-dark(#ffffff,#0f1722)}
     <div class="dm-filters mb-scope" role="search" aria-label="Screen filters"><span class="mb-scope-l">Screen</span>
       <input class="dm-input" id="q" type="search" placeholder="Search ticker or company" aria-label="Search ticker or company">
       <select class="dash-select" id="f-tier" aria-label="Tier">
-        <option value="flagged">High + Severe</option>
-        <option value="Severe">Severe only</option>
-        <option value="High">High only</option>
+        <option value="flagged">Stressed or worse</option>
+        <option value="severe">Distressed, restructuring or defaulted</option>
+        <option value="Stressed">Stressed only</option>
+        <option value="funding">Funding risk (little debt, burning cash)</option>
         <option value="Watch">Watch</option>
+        <option value="Performing">Performing</option>
         <option value="all">All companies</option>
       </select>
       <select class="dash-select" id="f-sector" aria-label="Sector" data-draw="sector-options" data-source="sectors"></select>
@@ -572,22 +582,31 @@ body{background:light-dark(#ffffff,#0f1722)}
     <div class="mb-gt" data-draw="sc-gt" data-source="companies"></div>
     <div class="dm-card" id="sc-funnel"><h3>Screening funnel</h3><p class="dm-sub">Companies left at each step of the screen, with your filters applied. Debt in US$.</p><div data-draw="sc-funnel" data-source="companies"></div></div>
 
-    <div class="dm-card" id="sc-tablecard"><h3>Short list</h3><p class="dm-sub">One row per company, sorted by distress score. Select a row to open its diagnostic.</p></div>
+    <details class="dm-method"><summary>How the stages are set</summary>
+      <p>Each company is tested against today's market, not a historical score. The refinancing rate is the 10-year Treasury (about 5.0%) plus the high-yield spread (about 3.6%), so 8.6%; regulated utilities and REITs use investment-grade pricing, about 6.2%.</p>
+      <ul>
+        <li><b>Defaulted</b>: Chapter 11, missed interest or accelerated debt. <b>Restructuring</b>: forbearance or a restructuring support agreement. Both need the company's own numbers to agree; a healthy company whose filing merely mentions the word is held at Watch.</li>
+        <li><b>Distressed</b>: cannot pay what is due within a year and earnings are too weak to refinance it; negative EBITDA while burning cash; under 12 months of cash; EBITDA below 0.75x interest at today's rate with negative free cash flow; or going-concern doubt with weak cash flow.</li>
+        <li><b>Stressed</b>: two or more of: EBITDA below 1.5x interest at today's rate, net leverage above 6x (8x regulated), 24-month maturities beyond cash and cash flow, a covenant breach or waiver, under 24 months of cash. One is enough if it is a covenant breach or cover below 1x.</li>
+        <li><b>Funding: critical / tight</b>: little or no debt, so the question is cash: under 12 or 24 months of runway.</li>
+        <li><b>Watch</b>: early signs (Altman Z'' below 1.1, revenue down over 10%, margin down over 5 points, late filing, negative news, or a large maturity it should be able to refinance). <b>Not assessed</b>: banks, insurers, BDCs and mortgage REITs, where leverage is the business.</li>
+      </ul></details>
+    <div class="dm-card" id="sc-tablecard"><h3>Short list</h3><p class="dm-sub">One row per company, worst stage first, then by debt. Select a row to open its diagnostic.</p></div>
     <div class="dm-tablewrap" id="sc-table">
       <table class="dm-table" data-source="companies" data-row-key="cik">
         <thead><tr>
           <th data-field="ticker" data-sort="ticker">Ticker</th>
           <th data-field="name" data-sort="name">Company</th>
           <th data-field="sector" data-sort="sector">Sector</th>
-          <th data-field="tier" data-sort="score">Tier</th>
-          <th class="num" data-field="score" data-sort="score">Score</th>
+          <th data-field="tier" data-sort="stage_n">Stage</th>
+          <th class="num" data-field="score" data-sort="score" title="Red-flag points from the original screen">Points</th>
           <th class="num" data-field="total_debt" data-sort="total_debt">Debt</th>
           <th class="num" data-field="altman_z2" data-sort="altman_z2">Z''</th>
           <th class="num" data-field="int_coverage" data-sort="int_coverage">Int. cover</th>
           <th class="num" data-field="net_leverage" data-sort="net_leverage">Net lev.</th>
           <th class="num" data-field="runway_months" data-sort="runway_months">Runway</th>
           <th class="num" data-field="rev_growth" data-sort="rev_growth">Rev. YoY</th>
-          <th data-field="reasons">Why flagged</th>
+          <th data-field="reasons">Why</th>
         </tr></thead>
         <tbody data-draw="sc-body"></tbody>
       </table>
@@ -734,16 +753,16 @@ body{background:light-dark(#ffffff,#0f1722)}
   <section class="dm-section" id="industries" hidden>
     <div class="mb-gt" data-draw="ind-gt" data-source="sectors"></div>
     <div class="dm-card" id="ind-chartcard"><h3>Share of companies flagged, by sector</h3></div>
-    <p class="dm-sub">Bar: share of each sector's companies flagged High or Severe (top axis). Dot: median change in operating margin over the past year; the dashed line is no change.</p>
+    <p class="dm-sub">Bar: share of each sector's companies that are stressed or worse (top axis). Dot: median change in operating margin over the past year; the dashed line is no change.</p>
     <div class="dm-chart dm-block" id="ind-chart" data-draw="ch-ind" data-source="sectors"></div>
-    <div class="dm-card" id="ind-tablecard"><h3>Sector table</h3><p class="dm-sub">Every sector with at least one screened company. Debt figures cover High and Severe companies only.</p></div>
+    <div class="dm-card" id="ind-tablecard"><h3>Sector table</h3><p class="dm-sub">Every sector with at least one screened company. Debt figures cover companies that are stressed or worse.</p></div>
     <div class="dm-tablewrap dm-block" id="ind-table">
       <table class="dm-table" data-source="sectors" data-row-key="sector">
         <thead><tr>
           <th data-field="sector">Sector</th>
           <th class="num" data-field="companies">Cos.</th>
-          <th class="num" data-field="flagged">Flagged</th>
-          <th class="num" data-field="severe">Severe</th>
+          <th class="num" data-field="flagged">Stressed or worse</th>
+          <th class="num" data-field="severe">Distressed or worse</th>
           <th class="num" data-field="stressed_debt">Stressed debt</th>
           <th class="num" data-field="median_rev_growth">Med. rev. YoY</th>
           <th class="num" data-field="median_margin">Med. op. margin</th>
@@ -772,6 +791,68 @@ body{background:light-dark(#ffffff,#0f1722)}
 <script>
 {
 
+// ---------- first-principles classification (December 2026 market) ----------
+// Liquidity: can it pay what falls due? Solvency: can the business carry its debt at TODAY's refinancing rate?
+// Behaviour: out-of-court defaults (forbearance, RSAs) count. Companies without meaningful debt are judged on funding (runway).
+window.DMSTAGE = (() => {
+  const RF = 0.050, HY_OAS = 0.036, IG_SPREAD = 0.012, R_HY = RF + HY_OAS, R_IG = RF + IG_SPREAD;
+  const REG = new Set(['Utilities & Power', 'REITs', 'Real Estate']);
+  const RANK = { 'Defaulted': 8, 'Restructuring': 7, 'Distressed': 6, 'Funding: critical': 5, 'Stressed': 4, 'Funding: tight': 3, 'Watch': 2, 'Performing': 1, 'Not assessed': 0 };
+  const nz = (v) => v != null && v === v;
+  const one = (r) => {
+    const debt = r.total_debt || 0, cash = r.cash || 0, assets = r.assets || 0, ebitda = r.ebitda_ttm, fcf = r.fcf, ocf = r.ocf, std = r.st_debt || 0, d24 = r.due_24m;
+    const reg = REG.has(r.sector), rm = reg ? R_IG : R_HY, sig = (k) => !!r[k], why = [], sic = Number(r.sic) || 0, nm = r.name || '';
+    const bdc = !sic && /capital corp|lending|credit (fund|corp|co)|bdc|investment corp|specialty finance|private credit/i.test(nm);
+    const mreit = sic === 6798 && /mortgage|capital|finance|lending|credit/i.test(nm);
+    if ((sic >= 6000 && sic <= 6799 && sic !== 6798) || bdc || mreit) return ['Not assessed', ['financial company: leverage is its business, so these credit tests do not apply']];
+    { const carry0 = nz(ebitda) && debt > 0 ? ebitda / (debt * rm) : null, cf0 = nz(ocf) ? ocf : 0;
+      const healthy = carry0 != null && carry0 >= 2 && cf0 > 0 && (std <= 0 || (cash + cf0) / std >= 1);
+      const hits = [['sig_chapter11', 'Chapter 11'], ['sig_missed_interest', 'missed interest'], ['sig_acceleration', 'acceleration'], ['sig_forbearance', 'forbearance'], ['sig_rsa', 'restructuring agreement']].filter(([k]) => sig(k));
+      if (hits.length && healthy) return ['Watch', [`filings mention ${hits.map((x) => x[1]).join(' and ')}, but earnings cover interest ${carry0.toFixed(1)}x at today's rates and cash covers near-term debt: likely a reference to someone else, check the filing`]]; }
+    if (sig('sig_chapter11') || sig('sig_missed_interest') || sig('sig_acceleration')) return ['Defaulted', [['sig_chapter11', 'Chapter 11 filing'], ['sig_missed_interest', 'missed interest payment'], ['sig_acceleration', 'debt accelerated by lenders']].filter(([k]) => sig(k)).map((x) => x[1])];
+    if (sig('sig_forbearance') || sig('sig_rsa')) return ['Restructuring', [['sig_forbearance', 'forbearance agreement with lenders'], ['sig_rsa', 'restructuring support agreement']].filter(([k]) => sig(k)).map((x) => x[1])];
+    const meaningful = debt >= 25e6 && (!assets || debt >= 0.05 * assets);
+    let burn = nz(ocf) && ocf < 0 ? -ocf : 0; const fburn = nz(fcf) && fcf < 0 ? -fcf : 0;
+    if (!meaningful) { burn = burn || fburn; const rw = burn ? cash / burn * 12 : null;
+      if (rw != null && rw < 12) return ['Funding: critical', [`cash covers about ${Math.round(rw)} months of burn, with no debt capacity to lean on`]];
+      if (rw != null && rw < 24) return ['Funding: tight', [`cash covers about ${Math.round(rw)} months of burn: needs new equity or a partner within two years`]];
+      if (sig('sig_going_concern') && burn) return ['Watch', ['going-concern language in filings while burning cash']];
+      return ['Performing', []]; }
+    const rw = burn ? cash / burn * 12 : null;
+    const carry = nz(ebitda) ? ebitda / (debt * rm) : null;
+    const cf = nz(ocf) ? ocf : (nz(fcf) ? fcf : 0);
+    const liq12 = std > 0 ? (cash + cf) / std : null, liq24 = nz(d24) && d24 > 0 ? (cash + 2 * cf) / d24 : null;
+    const lev = r.net_leverage, thr = reg ? 8 : 6, canRefi = carry != null && carry >= 1.5, pc = (x) => (x * 100).toFixed(1) + '%';
+    if (nz(ebitda) && ebitda <= 0 && (burn || (liq12 != null && liq12 < 1))) why.push('EBITDA is negative: the business does not earn its interest at any rate');
+    if (liq12 != null && liq12 < 1 && std > 0.1 * debt && !canRefi) why.push(liq12 > 0 ? `debt due within a year is ${(1 / liq12).toFixed(1)}x cash plus a year of operating cash flow, and earnings are too weak to refinance it` : 'debt due within a year with no cash or operating cash flow to meet it');
+    if (rw != null && rw < 12) why.push(`cash runway about ${Math.round(rw)} months at the current operating burn`);
+    if (carry != null && carry > 0 && carry < 0.75 && nz(fcf) && fcf < 0) why.push(`EBITDA covers only ${carry.toFixed(2)}x interest at today's ${pc(rm)} refinancing rate, and free cash flow is negative`);
+    if (sig('sig_going_concern') && (burn || (carry != null && carry < 1))) why.push('going-concern doubt with weak cash generation');
+    if (why.length) return ['Distressed', why];
+    if (carry != null && carry < 1.5) why.push(`EBITDA would cover interest only ${carry.toFixed(2)}x if the debt were refinanced at today's ${pc(rm)}`);
+    if (nz(lev) && lev > thr) why.push(`net leverage ${lev.toFixed(1)}x, above the ${thr}x the sector can carry`);
+    if (liq24 != null && liq24 < 1 && !canRefi) why.push('debt due within 24 months exceeds cash plus two years of operating cash flow');
+    if (sig('sig_covenant_breach') || sig('sig_covenant_waiver')) why.push('covenant breach or waiver');
+    if (rw != null && rw < 24) why.push(`cash runway about ${Math.round(rw)} months`);
+    if (why.length >= 2 || (why.length && (sig('sig_covenant_breach') || (carry != null && carry < 1)))) return ['Stressed', why];
+    if (liq12 != null && liq12 < 1 && std > 0.1 * debt && canRefi) why.push('large maturity in the next 12 months: needs refinancing, which its earnings should support');
+    const z = r.altman_z2, rg = r.rev_growth, om = r.op_margin, omp = r.op_margin_prev;
+    if (nz(z) && z < 1.1) why.push("Altman Z'' in the distress zone");
+    if (nz(rg) && rg < -0.10) why.push(`revenue down ${Math.round(Math.abs(rg) * 100)}% year on year`);
+    if (nz(om) && nz(omp) && om - omp < -0.05) why.push('operating margin down more than 5 points');
+    if (sig('sig_late_filing') || sig('sig_delisting')) why.push('late filing or exchange listing notice');
+    if ((r.news_negative || 0) >= 3) why.push('negative news flow');
+    return why.length ? ['Watch', why] : ['Performing', []]; };
+  const apply = (rows) => { rows.forEach((r) => { if (r.tier_old != null) return; const [st, why] = one(r); r.tier_old = r.tier; r.reasons_old = r.reasons;
+    r.tier = st; r.stage_n = RANK[st]; r.reasons = why.join('; '); }); return rows; };
+  const SEV = new Set(['Defaulted', 'Restructuring', 'Distressed']);
+  return { apply, RANK, rates: { RF, HY_OAS, R_HY, R_IG }, sev: (c) => !!c && SEV.has(c.tier), flag: (c) => !!c && (SEV.has(c.tier) || c.tier === 'Stressed'), fund: (c) => !!c && /^Funding/.test(c.tier || '') };
+})();
+// recompute the sector aggregates on the new stages
+window.DMSECT = (store) => { const c = store.companies, s = store.sectors; if (!Array.isArray(c) || !Array.isArray(s) || !c.length || c[0].tier_old == null) return;
+  const by = {}; c.forEach((r) => { const k = r.sector || 'Unclassified'; (by[k] = by[k] || { n: 0, fl: 0, sv: 0, d: 0 }); const b = by[k]; b.n++; if (DMSTAGE.flag(r)) { b.fl++; b.d += r.total_debt || 0; } if (DMSTAGE.sev(r)) b.sv++; });
+  s.forEach((r) => { const b = by[r.sector]; if (!b) return; r.flagged = b.fl; r.severe = b.sv; r.stressed_debt = b.d; r.flagged_share = b.n ? b.fl / b.n : 0; }); };
+
 (() => {
   const store = {}, status = {}, draws = {}, calcs = {}, onData = [];
   const FILES = ['companies', 'quarters', 'annual', 'maturities', 'events', 'news', 'sectors', 'povs', 'profiles'];
@@ -793,7 +874,7 @@ body{background:light-dark(#ffffff,#0f1722)}
   FILES.forEach(async (k) => {
     try {
       const r = await fetch(k + '.json'); if (!r.ok) throw new Error(r.status);
-      const txt = await r.text(); bytes += txt.length; store[k] = JSON.parse(txt); status[k] = 'ok';
+      const txt = await r.text(); bytes += txt.length; store[k] = JSON.parse(txt); if (k === 'companies' && window.DMSTAGE) DMSTAGE.apply(store[k]); if (window.DMSECT) DMSECT(store); status[k] = 'ok';
     } catch (e) { status[k] = 'error'; console.error('load', k, e); }
     loaded++; const s = st(); if (s) s.textContent = loaded < FILES.length ? `Loading data… ${loaded}/${FILES.length} files, ${(bytes / 1e6).toFixed(1)} MB` : (FILES.some((f) => status[f] === 'error') ? 'Some data failed to load' : 'Data loaded');
     redrawAll();
@@ -816,7 +897,7 @@ body{background:light-dark(#ffffff,#0f1722)}
 
 (() => {
   const S = window.DM = window.DM || {};
-  S.sel = null; S.sort = { key: 'score', dir: -1 }; S.limit = 100;
+  S.sel = null; S.sort = { key: 'stage_n', dir: -1 }; S.limit = 100;
   S.fmt = {
     usd(v) { if (v == null || isNaN(v)) return '—'; const a = Math.abs(v), s = v < 0 ? '-' : '';
       if (a >= 1e12) return s + '$' + (a / 1e12).toFixed(1) + 'T';
@@ -834,7 +915,7 @@ body{background:light-dark(#ffffff,#0f1722)}
   };
   S.safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//.test(u)) ? u : null;
   S.co = () => { const d = dash.data('companies'); if (d.status !== 'ok') return null;
-    if (S.sel == null) { const c = d.data.find((r) => r.tier === 'Severe' && r.total_debt >= 250e6) || d.data[0]; S.sel = c ? c.cik : null; }
+    if (S.sel == null) { const c = d.data.find((r) => DMSTAGE.sev(r) && r.total_debt >= 250e6) || d.data[0]; S.sel = c ? c.cik : null; }
     return d.data.find((r) => r.cik === S.sel) || null; };
   S.open = (cik) => { S.sel = Number(cik); S.showTab('company');
     ['co-head','co-kpis','ch-profit','ch-cashflow','ch-wc','ch-liq','ch-cap','ch-mat','co-events','co-news','co-pov','note-status'].forEach((n) => dash.draw(n));
@@ -871,10 +952,10 @@ dash.calc('tier_counts', {
   description: 'Counts companies in each distress tier and adds up their total debt.',
   inputs: ['companies'],
   fn: (companies) => {
-    const tiers = ['Severe', 'High', 'Watch', 'Low'];
-    const rows = tiers.map((t) => { const g = companies.filter((c) => c.tier === t);
-      return { tier: t, companies: g.length, debt: d3.sum(g, (c) => +c.total_debt || 0) }; });
-    const fl = companies.filter((c) => c.tier === 'Severe' || c.tier === 'High');
+    const grp = (t, f) => { const g = companies.filter(f); return { tier: t, companies: g.length, debt: d3.sum(g, (c) => +c.total_debt || 0) }; };
+    const rows = Object.keys(DMSTAGE.RANK).map((t) => grp(t, (c) => c.tier === t));
+    rows.push(grp('Severe', DMSTAGE.sev), grp('High', (c) => c.tier === 'Stressed'), grp('Funding', DMSTAGE.fund));
+    const fl = companies.filter(DMSTAGE.flag);
     rows.push({ tier: 'Flagged', companies: fl.length, debt: d3.sum(fl, (c) => +c.total_debt || 0) });
     rows.push({ tier: 'All', companies: companies.length, debt: d3.sum(companies, (c) => +c.total_debt || 0) });
     return rows;
@@ -914,7 +995,7 @@ dash.calc('recent_flags', {
   // biggest debt at risk
   dash.draw('ch-biggest', (el) => {
     const d = dash.data('companies'); if (d.status !== 'ok') { window.DM.placeholder(el, d.status); return; }
-    const rows = d.data.filter((c) => c.tier === 'Severe' && c.total_debt > 0).sort((a, b) => b.total_debt - a.total_debt).slice(0, 12);
+    const rows = d.data.filter((c) => DMSTAGE.sev(c) && c.total_debt > 0).sort((a, b) => b.total_debt - a.total_debt).slice(0, 12);
     el.replaceChildren(); if (!rows.length) { window.DM.placeholder(el, 'ok', 'No severe companies today.'); return; }
     const W = el.clientWidth || 500, bh = 24, m = { t: 4, r: 56, b: 4, l: 70 }, H = rows.length * bh + m.t + m.b;
     const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total_debt)]).range([0, W - m.l - m.r]);
@@ -938,7 +1019,7 @@ dash.calc('recent_flags', {
     const rows = e.data.filter((x) => { const co = byCik.get(x.cik); return co && co.total_debt >= 50e6 && !['delisting', 'covenant_waiver'].includes(x.signal); }).slice(0, 10);
     el.replaceChildren(...rows.map((x) => { const co = byCik.get(x.cik); const li = document.createElement('li');
       const dot = document.createElement('span'); dot.className = 'b';
-      const pill = document.createElement('span'); pill.className = 'dm-pill' + (co.tier === 'Severe' ? ' red' : ''); pill.textContent = co.ticker;
+      const pill = document.createElement('span'); pill.className = 'dm-pill' + (DMSTAGE.sev(co) ? ' red' : ''); pill.textContent = co.ticker;
       const t = document.createElement('span'); t.className = 't'; t.textContent = co.name + ' ' + (S.SIG[x.signal] || x.label.toLowerCase());
       const sub = document.createElement('span'); sub.textContent = ' · ' + F.usd(co.total_debt) + ' debt'; t.appendChild(sub);
       t.addEventListener('click', () => S.open(co.cik));
@@ -1020,8 +1101,10 @@ dash.calc('recent_flags', {
 
   S.filtered = () => { const d = dash.data('companies'); if (d.status !== 'ok') return null;
     return d.data.filter((c) => {
-      if (st.tier === 'flagged' && !(c.tier === 'Severe' || c.tier === 'High')) return false;
-      if (['Severe','High','Watch'].includes(st.tier) && c.tier !== st.tier) return false;
+      if (st.tier === 'flagged' && !DMSTAGE.flag(c)) return false;
+      if (st.tier === 'severe' && !DMSTAGE.sev(c)) return false;
+      if (st.tier === 'funding' && !DMSTAGE.fund(c)) return false;
+      if (['Stressed', 'Watch', 'Performing'].includes(st.tier) && c.tier !== st.tier) return false;
       if (st.sector && c.sector !== st.sector) return false;
       if (st.debt && !(c.total_debt >= st.debt)) return false;
       if (st.q && !((c.ticker || '').toLowerCase().includes(st.q) || (c.name || '').toLowerCase().includes(st.q))) return false;
@@ -1045,7 +1128,7 @@ dash.calc('recent_flags', {
       const tr = tb.insertRow(); tr.dataset.key = String(r.cik); tr.addEventListener('click', () => S.open(r.cik));
       const cell = (txt, cls) => { const td = tr.insertCell(); td.textContent = txt; if (cls) td.className = cls; return td; };
       cell(r.ticker, 'dm-tk'); cell(r.name); cell(r.sector, 'dm-muted');
-      const td = tr.insertCell(); const chip = document.createElement('span'); chip.className = 'dm-chip t-' + r.tier; chip.textContent = r.tier; td.appendChild(chip);
+      const td = tr.insertCell(); const chip = document.createElement('span'); chip.className = 'dm-chip t-' + String(r.tier).replace(/[^A-Za-z]/g, ''); chip.textContent = r.tier; td.appendChild(chip);
       cell(F.int(r.score), 'num'); cell(F.usd(r.total_debt), 'num'); cell(F.n1(r.altman_z2), 'num'); cell(F.x(r.int_coverage), 'num');
       cell(F.x(r.net_leverage), 'num'); cell(F.mo(r.runway_months), 'num'); cell(F.pct(r.rev_growth), 'num'); { const rs = (r.reasons || '').split('; ').filter(Boolean); cell(rs.slice(0, 3).join('; ') + (rs.length > 3 ? `; +${rs.length - 3} more` : ''), 'why'); tr.lastChild.title = rs.join('; '); }
     });
@@ -1081,7 +1164,7 @@ dash.calc('recent_flags', {
     if (ev) g.append(document.createTextNode(' Latest red flag: '), B(ev.label.split(' (')[0].toLowerCase()), document.createTextNode(' on ' + F.date(ev.date) + '.'));
     l.appendChild(g);
     const r = document.createElement('div'); r.className = 'dm-chips';
-    const chip = document.createElement('span'); chip.className = 'dm-chip t-' + c.tier; chip.textContent = `${c.tier} · score `;
+    const chip = document.createElement('span'); chip.className = 'dm-chip t-' + String(c.tier).replace(/[^A-Za-z]/g, ''); chip.textContent = `${c.tier} · points `;
     const sc = document.createElement('span'); sc.textContent = F.int(c.score); sc.dataset.source = 'companies'; sc.dataset.field = 'score'; sc.dataset.where = 'cik=' + c.cik; chip.appendChild(sc);
     const bs = document.createElement('span'); bs.className = 'dm-chip'; bs.textContent = 'Balance sheet ' + (c.bs_period || 'n/a');
     r.append(chip, bs); top.append(l, r); el.appendChild(top);
@@ -1307,7 +1390,7 @@ dash.calc('recent_flags', {
   // returns a Point of View, 'loading', or null
   S.povFor = (c) => { const d = dash.data('povs'); if (d.status !== 'ok' || !c) return 'loading';
     let p = d.data.find((r) => r.scope === 'company' && String(r.key) === String(c.cik));
-    if (!p && (c.tier === 'Severe' || c.tier === 'High')) { const k = pvShard(c.cik);
+    if (!p) { const k = pvShard(c.cik);
       const h = 'ph_' + k.slice(3); if (!pvCache[h]) { pvLoad(h); return 'loading'; } p = pvCache[h][String(c.cik)] || null;
       if (!p) { if (!pvCache[k]) { pvLoad(k); return 'loading'; } p = pvCache[k][String(c.cik)] || null; } }
     return p || null; };
@@ -1352,7 +1435,7 @@ dash.calc('recent_flags', {
   // summary card in the Company file
   dash.draw('co-pov', (el) => { const c = S.co(); el.replaceChildren(); const p = S.povFor(c);
     if (p === 'loading') { S.placeholder(el, dash.data('povs').status === 'error' ? 'error' : 'ok', 'Loading Point of View…'); return; }
-    if (!p) { const q = document.createElement('p'); q.className = 'dm-muted'; q.textContent = 'Points of View are written for High and Severe companies only.'; el.appendChild(q); return; }
+    if (!p) { const q = document.createElement('p'); q.className = 'dm-muted'; q.textContent = 'No Point of View yet: they are written each Saturday for companies that are stressed or worse, or short of funding.'; el.appendChild(q); return; }
     if (p.unpublished) { const q = document.createElement('p'); q.className = 'dm-muted'; q.textContent = unpubText(p); el.appendChild(q); return; }
     { const sl = stateLine(p); if (sl) { const r = document.createElement('p'); r.className = 'pv-reviewed'; r.textContent = sl; el.appendChild(r); } }
     if (p.period || p.source) { const m = document.createElement('p'); m.className = 'dm-pov-meta'; m.textContent = [p.period, p.source].filter(Boolean).join(' · '); el.appendChild(m); }
@@ -1619,10 +1702,10 @@ dash.calc('recent_flags', {
     if (!c || p === 'loading') { S.placeholder(el, 'ok', 'Loading Point of View…'); return; }
     const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const head = mk('header', 'pv-head');
-    const kick = mk('p', 'pv-kick'); kick.append(mk('b', null, 'Point of View'), mk('span', null, c.sector), mk('span', 'dm-pill' + (c.tier === 'Severe' ? ' red' : ''), c.tier));
+    const kick = mk('p', 'pv-kick'); kick.append(mk('b', null, 'Point of View'), mk('span', null, c.sector), mk('span', 'dm-pill' + (DMSTAGE.sev(c) ? ' red' : ''), c.tier));
     const h1 = mk('h1', 'pv-title', c.name); h1.appendChild(mk('span', null, c.ticker));
     head.append(kick, h1);
-    if (!p) { head.appendChild(mk('p', 'pv-dek', 'Points of View are written for High and Severe companies only.')); el.appendChild(head); return; }
+    if (!p) { head.appendChild(mk('p', 'pv-dek', 'No Point of View yet: they are written each Saturday for companies that are stressed or worse, or short of funding.')); el.appendChild(head); return; }
     if (p.unpublished) { head.appendChild(mk('p', 'pv-dek', unpubText(p))); el.appendChild(head); return; }
     const M = p.mbb || null;
     if (M && M.gt) { const g = mk('div', 'mb-gt'); g.style.margin = '6px 0 0'; g.append(mk('p', 'lbl', 'Our view'), mk('h2', null, M.gt)); head.appendChild(g); }
@@ -1720,7 +1803,7 @@ dash.calc('recent_flags', {
     g.append('circle').attr('cx', (r) => x2(Math.max(-lim, Math.min(lim, (r.median_margin - r.median_margin_prev) || 0)))).attr('cy', bh / 2).attr('r', 4.5)
       .style('fill', (r) => (r.median_margin - r.median_margin_prev) < 0 ? 'var(--dm-red)' : 'var(--dm-green)').style('stroke', 'var(--dm-paper)');
     const lg = document.createElement('div'); lg.className = 'dm-legend';
-    [['var(--dm-red)', 'Share flagged High/Severe'], ['var(--dm-red)', 'Median margin falling (left of dashed line)'], ['var(--dm-green)', 'Median margin rising']].forEach(([c, t]) => { const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; sp.append(i, document.createTextNode(t)); lg.appendChild(sp); });
+    [['var(--dm-red)', 'Share stressed or worse'], ['var(--dm-red)', 'Median margin falling (left of dashed line)'], ['var(--dm-green)', 'Median margin rising']].forEach(([c, t]) => { const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; sp.append(i, document.createTextNode(t)); lg.appendChild(sp); });
     el.appendChild(lg);
   });
 
@@ -1802,7 +1885,7 @@ dash.calc('recent_flags', {
     const k = shardOf(c.cik);
     if (!cache[k]) { load(c.cik); S.placeholder(el, 'ok', 'Loading statements…'); return; }
     const co = cache[k][String(c.cik)];
-    if (!co || !co[st.per] || !co[st.per].end || !co[st.per].end.length) { S.placeholder(el, 'ok', c.score >= 4 ? 'No XBRL statements found for this company.' : 'Statements are pulled for High and Severe companies only.'); return; }
+    if (!co || !co[st.per] || !co[st.per].end || !co[st.per].end.length) { S.placeholder(el, 'ok', c.score >= 4 ? 'No XBRL statements found for this company.' : 'Statements are pulled for flagged companies only.'); return; }
     const blk = co[st.per], ends = blk.end; let rows = (blk[st.st] || []).map((r) => ({ name: r[0], vals: r[1] }));
     const get = (n) => (rows.find((r) => r.name === n) || {}).vals;
     if (st.st === 'pl') { const rev = get('Revenue'); if (rev) {
@@ -1961,7 +2044,7 @@ dash.calc('recent_flags', {
     if (!c) { S.placeholder(root, dash.data('companies').status); return; }
     if (cache[c.cik] === undefined) { load(c.cik); S.placeholder(root, 'ok', 'Loading filings…'); return; }
     const d = cache[c.cik];
-    if (!d || (!d.q && !d.k)) { S.placeholder(root, 'ok', c.score >= 4 ? 'No 10-Q or 10-K text was found for this company (foreign filers and new listings may have none yet).' : 'Filing text is extracted for High and Severe companies only.'); return; }
+    if (!d || (!d.q && !d.k)) { S.placeholder(root, 'ok', c.score >= 4 ? 'No 10-Q or 10-K text was found for this company (foreign filers and new listings may have none yet).' : 'Filing text is extracted for flagged companies only.'); return; }
     if (ob) ob.hidden = false;
     const k = d.q ? 'q' : 'k', f = d[k];
     const line = el('div', 'fl-meta');
@@ -1973,13 +2056,13 @@ dash.calc('recent_flags', {
   dash.draw('co-filings', (root) => {
     const c = S.co();
     const kick = document.getElementById('fl-kick'), title = document.getElementById('fl-title'), meta = document.getElementById('fl-meta');
-    if (kick) { kick.replaceChildren(el('b', null, 'Inside the filings')); if (c) kick.append(el('span', null, c.sector), el('span', 'dm-pill' + (c.tier === 'Severe' ? ' red' : ''), c.tier)); }
+    if (kick) { kick.replaceChildren(el('b', null, 'Inside the filings')); if (c) kick.append(el('span', null, c.sector), el('span', 'dm-pill' + (DMSTAGE.sev(c) ? ' red' : ''), c.tier)); }
     if (title) { title.replaceChildren(document.createTextNode(c ? c.name : '')); if (c) title.appendChild(el('span', null, c.ticker)); }
     if (!c) { pickBar(null); if (meta) meta.textContent = ''; S.placeholder(root, dash.data('companies').status); return; }
     if (fl.cik !== c.cik) { fl.cik = c.cik; fl.form = 'q'; fl.table = 0; fl.filter = ''; fl.open = null; }
     if (cache[c.cik] === undefined) { load(c.cik); pickBar(null); if (meta) meta.textContent = ''; S.placeholder(root, 'ok', 'Loading filings…'); root.dataset.key = ''; return; }
     const d = cache[c.cik];
-    if (!d || (!d.q && !d.k)) { pickBar(null); if (meta) meta.textContent = ''; S.placeholder(root, 'ok', c.score >= 4 ? 'No 10-Q or 10-K text was found for this company (foreign filers and new listings may have none yet).' : 'Filing text is extracted for High and Severe companies only.'); return; }
+    if (!d || (!d.q && !d.k)) { pickBar(null); if (meta) meta.textContent = ''; S.placeholder(root, 'ok', c.score >= 4 ? 'No 10-Q or 10-K text was found for this company (foreign filers and new listings may have none yet).' : 'Filing text is extracted for flagged companies only.'); return; }
     if (!d[fl.form]) fl.form = d.q ? 'q' : 'k';
     const key = c.cik + fl.form;
     if (root.dataset.key === key && root.childElementCount) return;   // keep the chosen table on resize
@@ -2072,6 +2155,10 @@ dash.calc('recent_flags', {
     if (E.isAdmin) { const d = E.drafts[id(c.cik)]; if (!d) return p; if (p === 'loading') return p;
       if (!d.pov) return p ? { ...p, debt: d.debt || p.debt || null, edited: d.status } : p;
       return { ...(p || {}), summary: d.pov.summary, why: d.pov.summary, bullets: d.pov.bullets, edited: d.status, analyst_note: d.note, verdict: d.verdict, debt: d.debt || null, auto: false }; }
+    // automatic PoVs written before the stage switch open with "Severe tier on N signals": restate them on the current stage
+    if (p && p !== 'loading' && /^(Severe|High|Watch|Low) tier on \d+ signals/.test(p.summary || '')) {
+      const rs = (c.reasons || '').split('; ').filter(Boolean), t = `Classed ${c.tier}${rs[0] ? ': ' + rs[0] : ''}${rs[1] ? ', and ' + rs[1] : ''}.`;
+      return { ...p, summary: t, why: /^(Severe|High|Watch|Low) tier/.test(p.why || '') ? t : p.why }; }
     return p; };
   // load
   (async () => { let db = null; try { db = await claude.use('db'); } catch (e) {}
@@ -2093,7 +2180,7 @@ dash.calc('recent_flags', {
 
   // ---------- scope helpers ----------
   let scope = 'sev1';
-  const inScope = (r) => scope === 'sev1' ? r.tier === 'Severe' && r.total_debt >= 1e9 : scope === 'high1' ? r.tier === 'High' && r.total_debt >= 1e9 : r.tier === 'Severe' && r.total_debt >= 2.5e8 && r.total_debt < 1e9;
+  const inScope = (r) => scope === 'sev1' ? DMSTAGE.sev(r) && r.total_debt >= 1e9 : scope === 'high1' ? r.tier === 'Stressed' && r.total_debt >= 1e9 : DMSTAGE.sev(r) && r.total_debt >= 2.5e8 && r.total_debt < 1e9;
   const badge = (cls, t) => { const b = document.createElement('span'); b.className = 'ed-badge ' + cls; b.textContent = t; return b; };
   const isDone = (d) => d && (d.status === 'approved' || d.status === 'published' || d.status === 'reviewed');
 
@@ -2171,7 +2258,7 @@ dash.calc('recent_flags', {
   const med = (a) => { a = a.filter((v) => v != null && isFinite(v)).sort((x, y) => x - y); if (!a.length) return null; const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
   const sum = (a) => a.reduce((t, v) => t + (v || 0), 0);
   const pct = (v) => (v * 100).toFixed(v < 0.1 ? 1 : 0) + '%';
-  const flagged = (c) => c.tier === 'High' || c.tier === 'Severe';
+  const flagged = (c) => DMSTAGE.flag(c);
   const HARD = ['sig_chapter11', 'sig_missed_interest', 'sig_acceleration', 'sig_forbearance', 'sig_covenant_breach', 'sig_going_concern', 'sig_rsa'];
   const hard = (c) => HARD.some((k) => c[k]);
   const latestEvt = () => { const e = dash.data('events'); return e.status === 'ok' ? d3.max(e.data, (x) => x.date) : null; };
@@ -2187,7 +2274,7 @@ dash.calc('recent_flags', {
 
   // ---- Executive summary ----
   const ovData = () => { const c = dash.data('companies'), s = dash.data('sectors'); if (c.status !== 'ok' || s.status !== 'ok') return null;
-    const all = c.data, fl = all.filter(flagged), sev = all.filter((x) => x.tier === 'Severe');
+    const all = c.data, fl = all.filter(flagged), sev = all.filter(DMSTAGE.sev);
     const sec = s.data.filter((r) => r.stressed_debt > 0 && r.sector !== 'Unclassified').sort((a, b) => b.stressed_debt - a.stressed_debt);
     const tot = sum(sec.map((r) => r.stressed_debt)), top3 = sum(sec.slice(0, 3).map((r) => r.stressed_debt));
     const ref = latestEvt(), ev = dash.data('events'); const wk = ref ? ev.data.filter((e) => e.signal !== 'delisting' && daysAgo(e.date, ref) <= 7) : [];
@@ -2195,13 +2282,13 @@ dash.calc('recent_flags', {
     return { all, fl, sev, sec, tot, top3, wk, bk, ref, flDebt: sum(fl.map((x) => x.total_debt)), sevDebt: sum(sev.map((x) => x.total_debt)),
       sevCover: med(sev.map((x) => x.int_coverage)), hardN: fl.filter(hard).length }; };
   dash.draw('ov-gt', (box) => { const d = ovData(); if (!d) { box.replaceChildren(); return; }
-    gt(box, 'The answer', `${F.int(d.fl.length)} of ${F.int(d.all.length)} US-listed companies screen High or Severe, carrying ${F.usd(d.flDebt)} of debt; ${F.int(d.hardN)} of them already show hard distress signals in their filings, and ${d.sec[0] ? d.sec[0].sector : 'one sector'} alone holds ${d.tot ? pct(d.sec[0].stressed_debt / d.tot) : '—'} of the stressed debt.`,
+    gt(box, 'The answer', `${F.int(d.fl.length)} of ${F.int(d.all.length)} US-listed companies are stressed or worse at today's ${(DMSTAGE.rates.R_HY * 100).toFixed(1)}% cost of high-yield debt, carrying ${F.usd(d.flDebt)}; ${F.int(d.hardN)} of them already show hard distress signals in their filings, and ${d.sec[0] ? d.sec[0].sector : 'one sector'} alone holds ${d.tot ? pct(d.sec[0].stressed_debt / d.tot) : '—'} of the stressed debt.`,
       `As of ${F.date(d.ref) || 'the latest refresh'}. Hard signals: going concern, missed interest, default, forbearance, acceleration, restructuring support agreement or bankruptcy.`); });
   dash.draw('ov-kl', (box) => { const d = ovData(); box.replaceChildren(); if (!d) return;
     const kl = (n, red, html, ex) => { const dv = el('div'); dv.appendChild(el('div', 'n' + (red ? ' red' : ''), n)); const p = el('p'); p.innerHTML = html; dv.appendChild(p);
       const b = el('button', null, 'See ' + ex.label); b.type = 'button'; b.addEventListener('click', () => document.getElementById(ex.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })); dv.appendChild(b); box.appendChild(dv); };
     const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-    kl(F.int(d.sev.length), true, `<b>Severe companies hold ${esc(F.usd(d.sevDebt))} of debt.</b> ${d.sevCover != null && d.sevCover < 0 ? 'The median one makes an operating loss, so it cannot pay interest from operations.' : 'Their median earnings cover interest only ' + esc(F.x(d.sevCover)) + '.'}`, { id: 'biggest', label: exLabel('biggest') });
+    kl(F.int(d.sev.length), true, `<b>Distressed, restructuring or defaulted companies hold ${esc(F.usd(d.sevDebt))} of debt.</b> ${d.sevCover != null && d.sevCover < 0 ? 'The median one makes an operating loss, so it cannot pay interest from operations.' : 'Their median earnings cover interest only ' + esc(F.x(d.sevCover)) + '.'}`, { id: 'biggest', label: exLabel('biggest') });
     kl(d.tot ? pct(d.top3 / d.tot) : '—', false, `<b>Three sectors hold most of the stressed debt:</b> ${esc(d.sec.slice(0, 3).map((r) => r.sector).join(', '))}.`, { id: 'ov-sectors', label: exLabel('ov-sectors') });
     kl(F.int(d.wk.length), d.wk.length > 0, `<b>Red-flag filings in the last 7 days</b>, with ${F.int(d.bk.length)} bankruptcy 8-K${d.bk.length === 1 ? '' : 's'} in the last 90 days.`, { id: 'feed', label: exLabel('feed') }); });
 
@@ -2214,7 +2301,7 @@ dash.calc('recent_flags', {
     let r = d.data.filter((c) => !st.sector || c.sector === st.sector); const steps = [];
     steps.push([r, st.sector ? `Companies in ${st.sector}` : 'US-listed companies screened']);
     r = r.filter((c) => !st.debt || c.total_debt >= st.debt); steps.push([r, st.debt ? `With debt of ${F.usd(st.debt)} or more` : 'With any debt']);
-    r = r.filter(flagged); steps.push([r, 'Rated High or Severe']);
+    r = r.filter(flagged); steps.push([r, 'Stressed or worse']);
     r = r.filter((c) => c.int_coverage != null && c.int_coverage < 1); steps.push([r, 'Earnings below interest (cover under 1x)']);
     r = r.filter(hard); steps.push([r, 'With hard distress signals in filings']);
     const top = steps[0][0].length || 1, f = el('div', 'mb-funnel');
@@ -2227,7 +2314,7 @@ dash.calc('recent_flags', {
   dash.draw('co-gt', (box) => { const c = S.co(); if (!c) { box.replaceChildren(); return; }
     const p = S.povFor ? S.povFor(c) : null; const m = p && p !== 'loading' && p.mbb;
     let t = m && m.gt ? m.gt : (p && p !== 'loading' && (p.summary || p.why)) ? (p.summary || p.why).split(/(?<=\.)\s/)[0] : null;
-    if (!t) t = `${c.name} screens ${c.tier}${c.reasons ? ' because ' + c.reasons.split('; ').slice(0, 2).join(' and ') : ''}.`;
+    if (!t) t = `${c.name} is ${c.tier === 'Not assessed' ? 'not assessed by the credit model' : 'classed ' + c.tier}${c.reasons ? ': ' + c.reasons.split('; ').slice(0, 2).join(', and ') : ''}.`;
     gt(box, 'Our view', t); });
   dash.draw('co-tree', (box) => { const c = S.co(); box.replaceChildren(); if (!c) return;
     const hi = HL.has(c.sector); const rows = [];
@@ -2261,7 +2348,7 @@ dash.calc('recent_flags', {
     { const sig = HARD.filter((k) => c[k]).map((k) => k.replace('sig_', '').replace(/_/g, ' ')); const nn = c.news_total ? c.news_negative / c.news_total : null;
       const st = sig.length ? 'red' : (c.sig_covenant_waiver || (nn != null && nn > 0.3)) ? 'amber' : 'green';
       rows.push(['What are filings and news signalling?', sig.length ? sig.length + ' hard' : c.sig_covenant_waiver ? 'Waiver' : 'None hard', st, sig.length ? 'Filings show: ' + sig.join(', ') + '.' : `No hard distress language in filings${nn != null ? '; ' + pct(nn) + ' of recent headlines negative' : ''}.`]); }
-    const root = el('div', 'root', `Is ${c.ticker} heading for a restructuring?`); root.appendChild(el('small', null, `Tier ${c.tier}, distress score ${F.int(c.score)}. Each branch is one test; red fails it.`));
+    const root = el('div', 'root', `Is ${c.ticker} heading for a restructuring?`); root.appendChild(el('small', null, `Classed ${c.tier}. Each branch is one test; red fails it.`));
     const ul = el('ul'); rows.forEach(([q, m, st, why]) => { const li = el('li', 'st-' + st); const qq = el('div', 'q'); qq.append(el('i'), el('span', null, q)); li.append(qq, el('div', 'm', m), el('div', 'why', why)); ul.appendChild(li); });
     box.append(root, ul); });
   dash.draw('ind-gt', (box) => { const s = dash.data('sectors'); if (s.status !== 'ok') { box.replaceChildren(); return; }
@@ -2272,9 +2359,9 @@ dash.calc('recent_flags', {
   // ---- Exhibit titles (action titles computed from the data) ----
   const qOf = (cik) => { const q = dash.data('quarters'); return q.status === 'ok' ? q.data.filter((x) => x.cik === cik).sort((a, b) => a.period < b.period ? -1 : 1) : []; };
   const T = {
-    biggest: () => { const d = dash.data('companies'); if (d.status !== 'ok') return null; const r = d.data.filter((c) => c.tier === 'Severe' && c.total_debt > 0).sort((a, b) => b.total_debt - a.total_debt).slice(0, 12);
-      return r.length ? `The 12 largest Severe borrowers owe ${F.usd(sum(r.map((x) => x.total_debt)))}; ${r[0].name} alone accounts for ${F.usd(r[0].total_debt)}` : null; },
-    'ov-sectors': () => { const d = ovData(); return d && d.sec.length > 1 ? `${d.sec[0].sector} and ${d.sec[1].sector} hold ${pct((d.sec[0].stressed_debt + d.sec[1].stressed_debt) / d.tot)} of all debt at High and Severe companies` : null; },
+    biggest: () => { const d = dash.data('companies'); if (d.status !== 'ok') return null; const r = d.data.filter((c) => DMSTAGE.sev(c) && c.total_debt > 0).sort((a, b) => b.total_debt - a.total_debt).slice(0, 12);
+      return r.length ? `The 12 largest distressed or defaulted borrowers owe ${F.usd(sum(r.map((x) => x.total_debt)))}; ${r[0].name} alone accounts for ${F.usd(r[0].total_debt)}` : null; },
+    'ov-sectors': () => { const d = ovData(); return d && d.sec.length > 1 ? `${d.sec[0].sector} and ${d.sec[1].sector} hold ${pct((d.sec[0].stressed_debt + d.sec[1].stressed_debt) / d.tot)} of all debt at companies that are stressed or worse` : null; },
     feed: () => { const d = ovData(); if (!d) return null; const c = dash.data('companies'); const by = new Map(c.data.map((x) => [x.cik, x]));
       const big = d.wk.map((e) => by.get(e.cik)).filter(Boolean).sort((a, b) => b.total_debt - a.total_debt)[0];
       return `${F.int(d.wk.length)} red-flag filings landed in the last 7 days${big ? `; the largest borrower among them is ${big.name} (${F.usd(big.total_debt)} of debt)` : ''}`; },
@@ -2282,7 +2369,7 @@ dash.calc('recent_flags', {
     'sc-funnel': () => { const d = dash.data('companies'); const r = scRows(); if (!r || d.status !== 'ok') return null; const st = S.scState || {};
       const base = d.data.filter((c) => (!st.sector || c.sector === st.sector) && (!st.debt || c.total_debt >= st.debt)); const h = base.filter(flagged).filter((c) => c.int_coverage != null && c.int_coverage < 1).filter(hard).length;
       return `Of ${F.int(base.length)} companies${st.sector ? ' in ' + st.sector : ''} above the debt threshold, only ${F.int(h)} combine weak earnings with hard distress signals: start the work there`; },
-    'sc-tablecard': () => { const r = scRows(); if (!r || !r.length) return null; const t = r.slice().sort((a, b) => b.score - a.score)[0]; return `${t.name} ranks first on the distress score (${F.int(t.score)}); the table ranks all ${F.int(r.length)}`; },
+    'sc-tablecard': () => { const r = scRows(); if (!r || !r.length) return null; const st = {}; r.forEach((x) => { st[x.tier] = (st[x.tier] || 0) + 1; }); const parts = Object.keys(DMSTAGE.RANK).filter((k) => st[k]).map((k) => `${F.int(st[k])} ${k.toLowerCase()}`); return `${parts.slice(0, 4).join(', ')}: the table ranks all ${F.int(r.length)}, worst stage first`; },
     'co-profit': () => { const c = S.co(); if (!c) return null; const q = qOf(c.cik).filter((x) => x.op_income != null); const a = q[q.length - 1], b = q[q.length - 5];
       if (c.op_margin != null && c.op_margin_prev != null) return `Operating margin ${c.op_margin < c.op_margin_prev ? 'narrowed' : 'widened'} to ${pct(c.op_margin)} from ${pct(c.op_margin_prev)} a year earlier`;
       if (a && b) return `Quarterly operating income ${a.op_income < b.op_income ? 'fell' : 'rose'} to ${F.usd(a.op_income)} from ${F.usd(b.op_income)} a year earlier`; return null; },
