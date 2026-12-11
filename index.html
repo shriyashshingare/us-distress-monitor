@@ -91,6 +91,29 @@ body{margin:0;background:color-mix(in srgb,var(--color-bg) 90%,#c8b48a);overflow
 .dm-tracker a { color: inherit; }
 @media (max-width: 560px) { .dm-tracker li { grid-template-columns: 10px auto minmax(0, 1fr); } .dm-tracker .r { grid-column: 3; } }
 /* admin / live */
+.cs{margin:30px 0 30px;padding-top:16px;border-top:2px solid var(--dm-ink)}
+.cs-kick{font-size:13px;font-weight:600;color:var(--dm-accent);margin:0 0 4px}
+.cs-title{font-size:24px!important;max-width:52em}
+.cs-so{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:16px 0 26px;border-top:1px solid var(--dm-rule);border-bottom:1px solid var(--dm-rule)}
+@media(max-width:760px){.cs-so{grid-template-columns:1fr}}
+.cs-call{padding:12px 16px 12px 14px;border-left:4px solid var(--dm-muted)}
+.cs-call+.cs-call{border-top:0}
+.cs-call.st-red{border-left-color:var(--dm-red)}.cs-call.st-amber{border-left-color:var(--dm-amber)}.cs-call.st-green{border-left-color:var(--dm-green)}
+.cs-call-l{display:block;font-size:12.5px;color:var(--dm-muted)}
+.cs-call b{display:block;font-family:var(--dm-serif);font-size:22px;margin:2px 0 4px}
+.cs-call.st-red b{color:var(--dm-red)}
+.cs-call p{margin:0;font-size:14px;line-height:1.45}
+.cs-cap td,.cs-cap th{white-space:nowrap}.cs-cap td:first-child{white-space:normal;min-width:13em;text-align:left}
+.cs-cap tr.ind td:first-child{padding-left:1.2em;color:var(--dm-muted)}
+.cs-cap tr.key td{font-weight:700;border-top:1px solid var(--dm-ink)}
+.cs-cap tr.ratio td{font-style:italic;color:var(--dm-muted)}
+.cs-cap td.cs-bad{color:var(--dm-red)}.cs-cap td.cs-good{color:var(--dm-green)}
+.cs-fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 34px}
+@media(max-width:900px){.cs-fs{grid-template-columns:1fr}}
+.cs-fs h3{font-family:var(--dm-serif);font-size:18px;margin:0 0 8px}
+.cs-fs .pv-terms li{font-size:14.5px}
+.cs-det{margin:16px 0 0}.cs-det summary{cursor:pointer;font-weight:600;color:var(--dm-accent)}
+.cs-inst td,.cs-inst th{white-space:nowrap}.cs-inst td:first-child{white-space:normal;min-width:18em}
 .pv-debt{margin:28px 0 8px}.pv-debt h2{font-family:var(--dm-serif);font-size:22px;margin:0 0 4px}.pv-debt h3{font-family:var(--dm-serif);font-size:18px;margin:18px 0 6px}
 .pv-debt-t td,.pv-debt-t th{white-space:nowrap}.pv-debt-t td:first-child{white-space:normal;min-width:16em;text-align:left}
 .pv-debt-t tr.sub td{font-family:var(--dm-cond);letter-spacing:.06em;text-transform:uppercase;font-size:12.5px;color:var(--dm-muted);padding-top:12px}
@@ -1443,6 +1466,153 @@ dash.calc('recent_flags', {
       box.appendChild(svg); src(box, ex.src); }
     if (n) root.appendChild(grid);
   };
+  // ---------- capital structure and liquidity, for every company ----------
+  const csCache = {}, csLoading = {};
+  const csGet = (cik) => { const k = 'cs_' + String(Number(cik) % 32).padStart(2, '0'); if (!csCache[k]) { if (!csLoading[k]) csLoading[k] = fetch(k + '.json').then((r) => r.ok ? r.json() : {}).then((j) => { csCache[k] = j; }).catch(() => { csCache[k] = {}; }).finally(() => dash.draw('pov-full')); return null; } return csCache[k][String(cik)] || {}; };
+  S.capSection = (root, c, p) => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (t, cl, x) => { const e = document.createElement(t); if (cl) e.className = cl; if (x != null) e.textContent = x; return e; };
+    const sv = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+    const m$ = (v) => v == null || isNaN(v) ? '—' : (v < 0 ? '(' : '') + '$' + (Math.abs(v) >= 1e9 ? (Math.abs(v) / 1e9).toFixed(Math.abs(v) >= 1e10 ? 1 : 2) + 'bn' : (Math.abs(v) / 1e6).toFixed(Math.abs(v) >= 1e7 ? 0 : 1) + 'm') + (v < 0 ? ')' : '');
+    const pc = (v) => v == null || !isFinite(v) ? '—' : (v * 100).toFixed(Math.abs(v) < 0.1 ? 1 : 0) + '%';
+    const xx = (v) => v == null || !isFinite(v) ? '—' : v.toFixed(1) + 'x';
+    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const dd = (iso) => { const d = new Date(iso + 'T00:00:00Z'); return isNaN(d) ? iso : `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+    const cs = csGet(c.cik); const R = S.latestReport ? S.latestReport(c) : null;
+    const sec = mk('section', 'cs'); sec.id = 'pv-cap';
+    sec.appendChild(mk('p', 'pv-h cs-kick', 'Capital structure and liquidity'));
+    if (cs === null || R === 'loading') { sec.appendChild(mk('p', 'pv-meta', 'Loading the capital structure…')); root.appendChild(sec); return; }
+    const hasR = R && R !== 'loading'; const v = (n) => hasR ? R.v(n) : null, pv = (n) => hasR ? R.p(n) : null;
+    // balance sheet now and a year earlier
+    const B = (g) => { const cash = g('Cash & equivalents'), std = g('Short-term debt'), ltd = g('Long-term debt'), lease = g('Operating lease liabilities'), eq = g("Shareholders' equity");
+      const debt = std != null || ltd != null ? (std || 0) + (ltd || 0) : null; return { cash, std, ltd, lease, eq, debt }; };
+    const now = B(v), ya = B(pv);
+    if (c.total_debt != null) now.debt = c.total_debt; if (c.cash != null) now.cash = c.cash; if (c.st_debt != null) now.std = c.st_debt; if (c.equity != null && now.eq == null) now.eq = c.equity;
+    const op = v('Operating income'), da = v('Depreciation & amortisation'), it = v('Interest expense'), ocf = v('Operating cash flow'), cpx = v('Capital expenditure');
+    const eb4 = op != null ? (op + (da || 0)) * 4 : null; const nd = now.debt != null ? now.debt - (now.cash || 0) : null;
+    const lev = eb4 != null && eb4 > 0 && nd != null ? nd / eb4 : null; const ic = op != null && it ? op / it : null;
+    const capz = now.debt != null && now.eq != null ? now.debt + now.eq : null; const dcap = capz && capz > 0 ? now.debt / capz : null;
+    const hi = ['Utilities & Power', 'REITs', 'Real Estate'].includes(c.sector); const thr = hi ? 8 : 6;
+    const burn = ocf != null ? -(ocf - (cpx || 0)) * 4 : null; // annualised, positive = burning
+    // maturity wall: from the latest debt note when it carries maturity years, else the 10-K schedule
+    const yr0 = hasR ? Number(R.end.slice(0, 4)) : new Date().getUTCFullYear();
+    let wall = null, wallSrc = '', wallShort = false;
+    const inst = (cs.inst || []).filter((r) => r[1] > 0);
+    const instTot = inst.reduce((t, r) => t + r[1], 0);
+    const dated = inst.filter((r) => r[5]); const datedTot = dated.reduce((t, r) => t + r[1], 0);
+    if (inst.length && datedTot >= 0.6 * instTot) { const b = [0, 0, 0, 0, 0, 0];
+      dated.forEach((r) => { const k = Math.max(0, Math.min(5, r[5] - yr0)); b[k] += r[1]; });
+      wall = [['Within\n' + yr0, b[0]], [String(yr0 + 1), b[1]], [String(yr0 + 2), b[2]], [String(yr0 + 3), b[3]], [String(yr0 + 4), b[4]], [(yr0 + 5) + '\nand later', b[5]]];
+      if (instTot - datedTot > 0.02 * instTot) wall.push(['No date\nstated', instTot - datedTot]);
+      wallSrc = 'Maturity years stated in the debt note of the latest filing (' + (cs.isrc || 'debt note') + '). ' + m$(instTot - datedTot) + ' of instruments carry no stated year.'; }
+    else { const md = dash.data('maturities'); const rows = md.status === 'ok' ? md.data.filter((r) => r.cik === c.cik) : [];
+      if (rows.length) { const ord = ['Next 12m', 'Year 2', 'Year 3', 'Year 4', 'Year 5', 'After 5y']; const lab = { 'Next 12m': 'Next\n12 months', 'Year 2': 'Year 2', 'Year 3': 'Year 3', 'Year 4': 'Year 4', 'Year 5': 'Year 5', 'After 5y': 'After\n5 years' };
+        wall = ord.map((k) => { const r = rows.find((x) => x.bucket === k); return [lab[k], r ? r.amount : 0]; });
+        const tot = wall.reduce((t, w) => t + w[1], 0); const fy = rows[0].fy;
+        wallSrc = `Contractual maturities from the FY${String(fy).slice(-2)} 10-K schedule.`;
+        if (now.debt && Math.abs(tot / now.debt - 1) > 0.25) { wallSrc = `The FY${String(fy).slice(-2)} 10-K maturity schedule (${m$(tot)}) predates the latest balance sheet (${m$(now.debt)} of debt), so this shows only how the latest balance sheet splits debt between current and long-term.`;
+          wall = [['Within\n12 months', now.std || 0], ['After\n12 months', Math.max(0, now.debt - (now.std || 0))]]; wallShort = true; } } }
+    const dueWin = wallShort || !wall ? 'within a year' : 'within two years';
+    let due2 = wall ? (wallShort ? wall[0][1] : wall[0][1] + wall[1][1]) : (now.std != null ? now.std : null);
+    if (due2 != null && now.std != null && now.std > due2) due2 = now.std;
+    // action title
+    const parts = [];
+    const noDebt = !now.debt; if (noDebt) parts.push('No funded debt'); else parts.push(`${m$(now.debt)} of debt${lev != null ? ' at ' + xx(lev) + ' net leverage' : eb4 != null && eb4 <= 0 ? ' against negative EBITDA' : ''}`);
+    let liqTxt = '';
+    if (now.cash != null) { const need = (now.std || 0) + (burn > 0 ? burn : 0); const head = now.cash - need;
+      liqTxt = need > 0 ? (head >= 0 ? `cash of ${m$(now.cash)} covers the next 12 months' needs of ${m$(need)}` : `cash of ${m$(now.cash)} falls ${m$(-head)} short of the next 12 months' needs`) : `cash of ${m$(now.cash)} with no near-term maturities or burn`; }
+    const title = (parts.length ? parts[0][0].toUpperCase() + parts[0].slice(1) : 'The capital structure') + (liqTxt ? '; ' + liqTxt : '') + (due2 && now.cash != null && due2 > now.cash ? `, and ${m$(due2)} matures ${dueWin}` : '');
+    sec.appendChild(mk('h2', 'mb-sec-t cs-title', title));
+    sec.appendChild(mk('p', 'pv-meta', hasR ? `Balance sheet at ${dd(R.end)}${R.form ? ', Form ' + R.form + ' filed ' + dd(R.filed) : ''}. Flows are the latest quarter, annualised where shown. $ in millions unless stated.` : 'From the latest balance sheet in SEC XBRL data.'));
+    // so-what callouts
+    const so = mk('div', 'cs-so'); const call = (lab, st, h, t) => { const d = mk('div', 'cs-call st-' + st); d.append(mk('span', 'cs-call-l', lab), mk('b', null, h), mk('p', null, t)); so.appendChild(d); };
+    if (noDebt) call('Refinancing', 'green', 'No debt', 'The balance sheet carries no funded debt, so there is nothing to refinance.');
+    else { const st = due2 == null ? 'grey' : now.cash != null && due2 > now.cash ? 'red' : now.cash != null && due2 > now.cash * 0.5 ? 'amber' : 'green';
+      call('Refinancing', st, due2 == null ? 'No schedule' : m$(due2) + ' due ' + dueWin, due2 == null ? 'No maturity schedule could be read from the filings.' : st === 'red' ? `Debt maturing ${dueWin} exceeds cash: the company needs the capital markets or its lenders.` : st === 'amber' ? 'Near-term maturities absorb more than half of cash.' : `Cash covers debt maturing ${dueWin}.`); }
+    { const run = burn > 0 && now.cash != null ? now.cash / burn * 12 : null; const st = burn == null ? 'grey' : burn <= 0 ? 'green' : run < 12 ? 'red' : run < 24 ? 'amber' : 'green';
+      call('Liquidity runway', st, burn == null ? 'n/a' : burn <= 0 ? 'Cash generative' : run < 1 ? 'Under a month' : Math.round(run) + (Math.round(run) === 1 ? ' month' : ' months'), burn == null ? 'Cash flow is not tagged for the latest quarter.' : burn <= 0 ? 'Operating cash flow covered capex in the latest quarter.' : `Cash covers ${run < 1 ? 'less than a month' : 'about ' + Math.round(run) + (Math.round(run) === 1 ? ' month' : ' months')} at the latest quarter's burn of ${m$(burn / 4)}.`); }
+    if (noDebt) call('Leverage', 'green', 'None', 'No funded debt: losses are funded from cash and equity, not lenders.');
+    else { const st = eb4 != null && eb4 <= 0 ? 'red' : lev == null ? 'grey' : lev > thr ? 'red' : lev > thr * 0.75 ? 'amber' : 'green';
+      call('Leverage', st, eb4 != null && eb4 <= 0 ? 'Negative EBITDA' : lev == null ? 'n/a' : xx(lev), eb4 != null && eb4 <= 0 ? 'EBITDA is negative, so the debt is not supported by earnings.' : lev == null ? 'Leverage cannot be measured from the tagged data.' : `Net debt to annualised EBITDA, against a red line of ${thr}x for this sector.`); }
+    sec.appendChild(so);
+    const grid = mk('div', 'mb-exg'); let n = 0;
+    const frame = (lab, t, sub, legend) => { n++; const box = mk('div', 'mb-ex'); box.append(mk('p', 'ex-no', 'Exhibit C' + n + '  ·  ' + lab), mk('h3', 'ex-title', t)); if (sub) box.appendChild(mk('p', 'dm-sub', sub));
+      if (legend) { const lg = mk('div', 'lg'); legend.forEach(([col, tx]) => { const sp = mk('span'); const i = mk('i'); i.style.background = col; sp.append(i, document.createTextNode(tx)); lg.appendChild(sp); }); box.appendChild(lg); }
+      grid.appendChild(box); return box; };
+    const srcl = (box, t) => { const q = mk('p', 'ex-src'); q.append(mk('b', null, 'Source: '), document.createTextNode(t)); box.appendChild(q); };
+    // C1 capitalisation table
+    { const box = frame('Capitalisation table', dcap != null ? `Debt is ${pc(dcap)} of total capitalisation${now.eq != null && now.eq < 0 ? ', with equity already negative' : ''}` : 'Capitalisation at the latest balance sheet', hasR ? `At ${dd(R.end)}${R.pend ? ' against ' + dd(R.pend) : ''}` : null);
+      const tb = mk('table', 'dm-st cs-cap'); const h = tb.createTHead().insertRow(); ['', hasR ? dd(R.end) : 'Latest', R && R.pend ? dd(R.pend) : 'Year earlier', 'Change'].forEach((x, i) => h.appendChild(mk('th', i ? 'num' : null, x)));
+      const bd = tb.createTBody(); const row = (lab, a, b, cls, fmt, upGood) => { const tr = bd.insertRow(); if (cls) tr.className = cls; tr.appendChild(mk('td', null, lab)); const f = fmt || m$;
+        tr.appendChild(mk('td', 'num', f(a))); tr.appendChild(mk('td', 'num', f(b))); const ch = !fmt && a != null && b != null ? a - b : null; tr.appendChild(mk('td', 'num' + (ch != null && ch !== 0 ? ((ch > 0) !== !!upGood ? ' cs-bad' : ' cs-good') : ''), ch == null ? '' : (ch > 0 ? '+' : '') + m$(ch).replace(/^\(/, '−').replace(/\)$/, ''))); };
+      row('Cash and equivalents', now.cash, ya.cash, null, null, true);
+      row('Debt due within a year', now.std, ya.std, 'ind');
+      row('Long-term debt', now.debt != null && now.std != null ? now.debt - now.std : now.ltd, ya.ltd, 'ind');
+      row('Total debt', now.debt, ya.debt, 'key');
+      row('Net debt', nd, ya.debt != null ? ya.debt - (ya.cash || 0) : null, 'key');
+      if (now.lease || ya.lease) row('Operating lease liabilities', now.lease, ya.lease);
+      row("Shareholders' equity", now.eq, ya.eq, null, null, true);
+      row('Total capitalisation (debt + equity)', capz, ya.debt != null && ya.eq != null ? ya.debt + ya.eq : null, 'key');
+      row('Debt / capitalisation', dcap, ya.debt != null && ya.eq != null && ya.debt + ya.eq > 0 ? ya.debt / (ya.debt + ya.eq) : null, 'ratio', pc);
+      { let first = true; row('Net debt / EBITDA (quarter x4)', lev, null, 'ratio', (x) => { const f = first; first = false; return x == null ? (f && eb4 != null && eb4 <= 0 ? 'n/m' : '—') : xx(x); }); }
+      row('Interest cover (latest quarter)', ic, null, 'ratio', (x) => x == null ? '—' : x < 0 ? 'Negative' : xx(x));
+      const w = mk('div', 'dm-st-wrap'); w.appendChild(tb); box.appendChild(w); srcl(box, (R && R.form ? `Form ${R.form} filed ${dd(R.filed)}` : 'Company filings') + ', XBRL balance sheet; screen figures for cash and debt. EBITDA = operating income + D&A, latest quarter x4.'); }
+    // C2 debt stack by instrument (or debt mix)
+    const COL = { sec: 'var(--dm-ink)', bank: 'color-mix(in srgb,var(--dm-ink) 62%,transparent)', unsec: 'var(--dm-accent)', sub: 'var(--dm-amber)', lease: 'color-mix(in srgb,var(--dm-muted) 55%,transparent)', other: 'color-mix(in srgb,var(--dm-muted) 35%,transparent)' };
+    const NAME = { sec: 'Secured', bank: 'Bank loans and facilities', unsec: 'Senior unsecured', sub: 'Subordinated and convertible', lease: 'Leases', other: 'Other' };
+    const ORDER = ['sec', 'bank', 'unsec', 'sub', 'lease', 'other'];
+    if (inst.length) { const byC = {}; inst.forEach((r) => { byC[r[3]] = (byC[r[3]] || 0) + r[1]; });
+      const top = ORDER.filter((k) => byC[k]).sort((a, b) => byC[b] - byC[a])[0]; const big = inst.slice().sort((a, b) => b[1] - a[1])[0];
+      const box = frame('Debt stack by instrument', `${NAME[top]} account${top === 'bank' || top === 'sub' || top === 'lease' ? '' : 's'} for ${pc(byC[top] / instTot)} of the ${m$(instTot)} stack; the largest instrument is ${big[0].replace(/\s*\(.*?\)\s*/g, ' ').trim()} at ${m$(big[1])}`, `Outstanding at ${cs.cols && cs.cols[0] ? cs.cols[0] : 'the latest balance sheet'}, ranked by security; ${cs.cols && cs.cols[1] ? 'light bars show ' + cs.cols[1] : 'carrying amounts as reported'}`, ORDER.filter((k) => byC[k]).map((k) => [COL[k], NAME[k] + ' ' + pc(byC[k] / instTot)]));
+      let rows = inst.slice().sort((a, b) => ORDER.indexOf(a[3]) - ORDER.indexOf(b[3]) || b[1] - a[1]);
+      if (rows.length > 12) { const keep = rows.slice().sort((a, b) => b[1] - a[1]).slice(0, 11); const rest = rows.filter((r) => !keep.includes(r)); rows = rows.filter((r) => keep.includes(r)); rows.push(['Other instruments (' + rest.length + ')', rest.reduce((t, r) => t + r[1], 0), null, 'other', null, null]); }
+      const W = 560, L = 220, Rr = 130, bh = 14, gap = 9, H = rows.length * (bh + gap) + 4; const mx = Math.max(...rows.map((r) => Math.max(r[1], r[2] || 0))) || 1; const x = (q) => q / mx * (W - L - Rr);
+      const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Debt stack by instrument' });
+      rows.forEach((r, i) => { const y = 2 + i * (bh + gap); let lab = r[0].replace(/\s*\(“.*?”\)\s*/g, ' ').replace(/\s+/g, ' ').trim(); const tag = [r[4] != null ? r[4] + '%' : '', r[5] ? String(r[5]) : ''].filter(Boolean).join(', ');
+        if (lab.length > 34) lab = lab.slice(0, 32) + '…'; const tt = sv('text', { x: L - 8, y: y + bh - 3, 'text-anchor': 'end' }, lab); tt.appendChild(sv('title', {}, r[0] + (tag ? ' (' + tag + ')' : ''))); svg.appendChild(tt);
+        if (r[2]) svg.appendChild(sv('rect', { x: L, y: y + bh - 4, width: Math.max(1, x(r[2])), height: 4, fill: 'color-mix(in srgb,var(--dm-ink) 18%,transparent)' }));
+        svg.appendChild(sv('rect', { x: L, y, width: Math.max(1.5, x(r[1])), height: bh - 5, fill: COL[r[3]] }));
+        svg.appendChild(sv('text', { x: L + x(Math.max(r[1], r[2] || 0)) + 6, y: y + bh - 4, 'font-weight': 600 }, m$(r[1]) + (tag ? '  ' : ''))); if (tag) svg.lastChild.appendChild(sv('tspan', { class: 'mut', 'font-weight': 400 }, tag)); });
+      box.appendChild(svg); srcl(box, (cs.isrc || 'Debt note of the latest filing') + '. Ranking is read from instrument names; check the debt note for collateral and guarantees.'); }
+    else if (now.debt != null && now.debt > 0) { const sd = now.std || 0, ld = Math.max(0, now.debt - sd), ls = now.lease || 0; const tot = sd + ld + ls;
+      const box = frame('Debt mix', `${pc(sd / (sd + ld || 1))} of funded debt falls due within a year`, 'At the latest balance sheet; no instrument table could be read from the debt note', [[COL.unsec, 'Due within a year'], [COL.sec, 'Long-term debt'], [COL.lease, 'Operating leases']]);
+      const W = 560, H = 60, svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Debt mix' }); let x0 = 0;
+      [[sd, COL.unsec], [ld, COL.sec], [ls, COL.lease]].forEach(([q, col]) => { if (!q) return; const w = q / tot * W; svg.appendChild(sv('rect', { x: x0, y: 8, width: w, height: 26, fill: col })); if (w > 60) svg.appendChild(sv('text', { x: x0 + 6, y: 52 }, m$(q))); x0 += w; });
+      box.appendChild(svg); srcl(box, 'XBRL balance sheet of the latest filing.'); }
+    // C3 maturity wall against cash
+    if (wall && wall.some((w) => w[1] > 0)) { const box = frame('Maturity wall against cash', due2 != null && now.cash != null ? (due2 > now.cash ? `${m$(due2)} matures ${dueWin}, ${m$(due2 - now.cash)} more than cash on hand` : `Cash of ${m$(now.cash)} covers the ${m$(due2)} maturing ${dueWin}`) : 'Debt maturities by year', wallShort ? 'Current and long-term debt on the latest balance sheet; dashed line = cash today' : 'Principal falling due by year; dashed line = cash today', [['var(--dm-red)', wallShort ? 'Within a year' : 'Within two years'], ['var(--dm-ink)', 'Later']]);
+      const W = 560, H = 220, T = 18, Bm = 42, bw = (W - 20) / wall.length; const mx = Math.max(now.cash || 0, ...wall.map((w) => w[1])) || 1; const y = (q) => T + (1 - q / mx) * (H - T - Bm);
+      const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Maturity wall' }); svg.appendChild(sv('line', { x1: 0, x2: W, y1: y(0), y2: y(0), stroke: 'var(--dm-rule)' }));
+      wall.forEach(([lab, q], i) => { const x0 = 10 + i * bw + bw * 0.2, w = bw * 0.6; if (q > 0) svg.appendChild(sv('rect', { x: x0, y: y(q), width: w, height: Math.max(1.5, y(0) - y(q)), fill: (wallShort ? i < 1 : i < 2) ? 'var(--dm-red)' : /No date/.test(lab) ? 'color-mix(in srgb,var(--dm-muted) 45%,transparent)' : 'var(--dm-ink)' }));
+        svg.appendChild(sv('text', { x: x0 + w / 2, y: y(q) - 5, 'text-anchor': 'middle', 'font-weight': 600 }, q > 0 ? m$(q) : '—'));
+        lab.split('\n').forEach((ln, j) => svg.appendChild(sv('text', { x: x0 + w / 2, y: H - Bm + 16 + j * 13, 'text-anchor': 'middle', class: 'mut' }, ln))); });
+      if (now.cash != null) { svg.appendChild(sv('line', { x1: 0, x2: W, y1: y(now.cash), y2: y(now.cash), stroke: 'var(--dm-green)', 'stroke-dasharray': '5 4', 'stroke-width': 1.5 })); svg.appendChild(sv('text', { x: W, y: y(now.cash) - 5, 'text-anchor': 'end', fill: 'var(--dm-green)', 'font-weight': 600 }, 'Cash ' + m$(now.cash))); }
+      box.appendChild(svg); srcl(box, wallSrc); }
+    // C4 sources and uses, next 12 months
+    if (now.cash != null) { const uses = [['Debt due within a year', now.std || 0, 'var(--dm-red)'], ['Cash burn, quarter x4', burn > 0 ? burn : 0, 'color-mix(in srgb,var(--dm-red) 55%,transparent)']].filter((u) => u[1] > 0);
+      const need = uses.reduce((t, u) => t + u[1], 0), head = now.cash - need;
+      const box = frame('Liquidity: sources and uses, next 12 months', need ? (head >= 0 ? `Cash covers 12-month needs of ${m$(need)}, leaving ${m$(head)} of headroom` : `12-month needs of ${m$(need)} exceed cash by ${m$(-head)}: the gap must come from new money, asset sales or undrawn facilities`) : `No debt due within a year and no cash burn: ${m$(now.cash)} of cash is headroom`, 'Undrawn facilities are not included; see the filing extracts below', [['var(--dm-green)', 'Cash on hand']].concat(uses.map((u) => [u[2], u[0]])));
+      const W = 560, H = 150, L = 110, Rr = 90, bh = 34, mx = Math.max(now.cash, need) || 1, x = (q) => q / mx * (W - L - Rr);
+      const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Sources and uses' });
+      svg.appendChild(sv('text', { x: L - 10, y: 30, 'text-anchor': 'end' }, 'Sources')); svg.appendChild(sv('rect', { x: L, y: 12, width: Math.max(1.5, x(now.cash)), height: bh, fill: 'var(--dm-green)' })); svg.appendChild(sv('text', { x: L + x(now.cash) + 6, y: 34, 'font-weight': 600 }, m$(now.cash)));
+      svg.appendChild(sv('text', { x: L - 10, y: 30 + bh + 22, 'text-anchor': 'end' }, 'Uses')); let x0 = L; uses.forEach((u) => { svg.appendChild(sv('rect', { x: x0, y: 12 + bh + 18, width: Math.max(1.5, x(u[1])), height: bh, fill: u[2] })); x0 += x(u[1]); });
+      svg.appendChild(sv('text', { x: x0 + 6, y: 34 + bh + 18, 'font-weight': 600 }, need ? m$(need) : 'None'));
+      svg.appendChild(sv('text', { x: L, y: H - 8, fill: head >= 0 ? 'var(--dm-green)' : 'var(--dm-red)', 'font-weight': 700 }, (head >= 0 ? 'Headroom ' : 'Shortfall ') + m$(Math.abs(head))));
+      box.appendChild(svg); srcl(box, 'Latest balance sheet and latest-quarter cash flow, annualised. Interest is inside operating cash flow, so it is not counted twice.'); }
+    if (n) sec.appendChild(grid);
+    // what the filings say
+    const liq = (cs.terms || []).concat(cs.liq || []), cov = cs.cov || [];
+    if (liq.length || cov.length) { const fw = mk('div', 'cs-fs'); const col = (h, arr) => { if (!arr.length) return; const d = mk('div'); d.appendChild(mk('h3', null, h)); const ul = mk('ul', 'pv-terms'); arr.forEach((t) => ul.appendChild(mk('li', null, t.replace(/^(Liquidity|Covenants):\s*/, '')))); d.appendChild(ul); fw.appendChild(d); };
+      col(cs.terms ? 'Key terms and liquidity' : 'Liquidity, in the filing’s words', liq); col('Covenants, in the filing’s words', cov); sec.appendChild(fw);
+      const q = mk('p', 'ex-src'); q.append(mk('b', null, 'Source: '), document.createTextNode('sentences picked automatically from the liquidity, debt and covenant sections of the latest 10-Q and 10-K; open the filing for context.')); sec.appendChild(q); }
+    // full instrument table
+    if (inst.length || (cs.inst || []).length) { const det = mk('details', 'cs-det'); det.appendChild(mk('summary', null, `All ${(cs.inst || []).length} debt instruments in the debt note`));
+      const tb = mk('table', 'dm-st cs-inst'); const h = tb.createTHead().insertRow(); ['Instrument', 'Ranking', 'Coupon', 'Maturity', cs.cols && cs.cols[0] ? cs.cols[0] : 'Latest', cs.cols && cs.cols[1] ? cs.cols[1] : '', '% of debt'].forEach((x2, i) => h.appendChild(mk('th', i > 1 ? 'num' : null, x2)));
+      const bd = tb.createTBody(); (cs.inst || []).forEach((r) => { const tr = bd.insertRow(); tr.appendChild(mk('td', null, r[0])); tr.appendChild(mk('td', null, NAME[r[3]])); tr.appendChild(mk('td', 'num', r[4] != null ? r[4] + '%' : '—')); tr.appendChild(mk('td', 'num', r[5] || '—'));
+        tr.appendChild(mk('td', 'num', r[1] ? m$(r[1]) : '—')); tr.appendChild(mk('td', 'num', r[2] != null ? (r[2] ? m$(r[2]) : '—') : '')); tr.appendChild(mk('td', 'num', instTot && r[1] ? pc(r[1] / instTot) : '')); });
+      if (cs.stated) { const tr = bd.insertRow(); tr.className = 'key'; tr.appendChild(mk('td', null, 'Total debt as stated in the note')); tr.append(mk('td'), mk('td'), mk('td'), mk('td', 'num', m$(cs.stated)), mk('td'), mk('td')); }
+      const w = mk('div', 'dm-st-wrap'); w.appendChild(tb); det.appendChild(w); sec.appendChild(det); }
+    root.appendChild(sec); };
   document.getElementById('pv-to-fl')?.addEventListener('click', () => { S.showTab('filings'); try { history.replaceState(null, '', '#filings'); } catch (e) {} window.scrollTo(0, 0); });
   dash.draw('pov-full', (el) => { const c = S.co(); el.replaceChildren();
     const p = S.povFor(c);
@@ -1473,16 +1643,7 @@ dash.calc('recent_flags', {
     { const ic = c.int_coverage != null ? c.int_coverage : (c.op_income_ttm != null && c.interest_ttm ? c.op_income_ttm / c.interest_ttm : null); fig('Interest cover', ic == null ? '—' : ic < 0 ? 'Negative' : F.x(ic), ic != null && ic < 1); }
     fig('Current ratio', c.current_ratio == null ? '—' : c.current_ratio.toFixed(2) + 'x', c.current_ratio != null && c.current_ratio < 1);
     el.appendChild(figs);
-    if (p.debt && (p.debt.raw || (p.debt.terms || []).length)) { const t = S.parseDebt(p.debt); { const sec = mk('section', 'pv-debt');
-      sec.appendChild(mk('h2', null, 'Capital structure and liquidity'));
-      sec.appendChild(mk('p', 'pv-meta', 'From ' + (p.debt.source || 'the filing') + (p.reviewed ? ', checked by the analyst' : '') + '. $m.'));
-      const tb = mk('table', 'dm-st pv-debt-t'); const th = tb.createTHead().insertRow(); th.appendChild(mk('th', null, ''));
-      t.head.forEach((h) => th.appendChild(mk('th', 'num', h))); const bd = tb.createTBody();
-      t.rows.forEach((r) => { const tr = bd.insertRow(); if (r.sub) tr.className = 'sub'; if (r.total) tr.className = 'tot';
-        tr.appendChild(mk('td', null, r.name)); t.head.forEach((_, j) => tr.appendChild(mk('td', 'num', r.sub ? '' : S.fmtM(r.vals[j])))); });
-      if (t.rows.length) { const wrap = mk('div', 'dm-st-wrap'); wrap.appendChild(tb); sec.appendChild(wrap); } else sec.lastChild.textContent = 'No debt table captured from ' + (p.debt.source || 'the filing') + ' yet; paste it in the editor.';
-      if (p.debt.terms && p.debt.terms.length) { sec.appendChild(mk('h3', null, 'Key terms, liquidity and covenants')); const ul = mk('ul', 'pv-terms'); p.debt.terms.forEach((x) => ul.appendChild(mk('li', null, x.replace(/^[-•◦]\s*/, '')))); sec.appendChild(ul); }
-      el.appendChild(sec); } }
+    S.capSection && S.capSection(el, c, p);
     const rows = Array.isArray(p.bullets) && p.bullets.length ? p.bullets
       : [['Why it is stressed', p.why], ['Likely path', p.path], ['Where value breaks', p.fulcrum], ['What to watch', p.watch]].filter((r) => r[1]);
     const V = S.povParse, RAG = { r: 'red', a: 'amber', g: 'green', n: 'grey' };
