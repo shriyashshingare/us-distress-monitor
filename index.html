@@ -471,7 +471,7 @@ body{background:light-dark(#ffffff,#0f1722)}
 <body>
 <div class="dm" id="dm">
   <header class="dm-mast">
-    <div class="dm-topbar"><p class="dm-micro"><span class="dm-dot"></span>Refreshed each US business day from SEC EDGAR and Google News · <span id="dm-status">Loading data…</span></p><div class="dm-tools"><button class="dm-btn dm-theme" id="dm-theme" type="button" aria-label="Switch colour theme"><span class="dm-theme-ico" aria-hidden="true"></span><span id="dm-theme-label">Auto</span></button><button class="dm-btn" id="dm-install" hidden>Install as app</button></div></div>
+    <div class="dm-topbar"><p class="dm-micro"><span class="dm-dot"></span>Refreshed each US business day from SEC EDGAR and Google News · <span id="dm-updated"></span><span id="dm-status">Loading data…</span></p><div class="dm-tools"><button class="dm-btn dm-theme" id="dm-theme" type="button" aria-label="Switch colour theme"><span class="dm-theme-ico" aria-hidden="true"></span><span id="dm-theme-label">Auto</span></button><button class="dm-btn" id="dm-install" hidden>Install as app</button></div></div>
     <h1 class="dm-title" id="title"><span class="dm-mark"></span>US Distress Monitor</h1>
     <p class="dm-tagline">Which US-listed companies are heading for a restructuring, and why. Built from SEC filings, financial statements and news.</p>
     <nav class="dm-nav" role="tablist" aria-label="Views">
@@ -771,6 +771,19 @@ body{background:light-dark(#ffffff,#0f1722)}
     redrawAll();
   });
   let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(redrawAll, 150); });
+})();
+
+// ---------- last updated ----------
+(() => {
+  const el = () => document.getElementById('dm-updated'); let upd = null;
+  const fmtT = (d) => d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+  const fmtD = (iso) => { const d = new Date(iso + 'T00:00:00Z'); return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+  const show = () => { const e = el(); if (!e) return; let thru = '';
+    ['events', 'news'].forEach((k) => { const d = dash.data(k); if (d.status === 'ok') d.data.forEach((r) => { if (r.date && r.date > thru && r.date <= new Date().toISOString().slice(0, 10)) thru = r.date; }); });
+    const parts = []; if (upd) parts.push('Last updated ' + fmtT(upd)); if (thru) parts.push('filings and news through ' + fmtD(thru));
+    e.textContent = parts.length ? parts.join(', ') + ' · ' : ''; if (upd) e.title = upd.toISOString(); };
+  fetch('meta.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((m) => { if (m && m.updated) { const d = new Date(m.updated); if (!isNaN(d)) upd = d; } show(); }).catch(show);
+  dash.onData(show);
 })();
 
 (() => {
