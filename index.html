@@ -1376,7 +1376,7 @@ dash.calc('recent_flags', {
         svg.appendChild(sv('text', { x: x0 + w / 2, y: top - 5, 'text-anchor': 'middle', 'font-weight': 600 }, m$(q.v)));
         q.lab.split('\n').forEach((ln, j) => svg.appendChild(sv('text', { x: x0 + w / 2, y: H - B + 16 + j * 13, 'text-anchor': 'middle', class: 'mut' }, ln))); });
       box.appendChild(svg); src(box, ex.src); };
-    if (M.seg && M.seg.steps) wfall(M.seg, M.seg.label || 'Revenue bridge'); else paired(M.seg, 'Revenue by business');
+    if (M.seg && M.seg.steps) wfall(M.seg, M.seg.label || 'Revenue bridge'); else paired(M.seg, M.seg && M.seg.label || 'Revenue by business');
     if (M.prof && M.prof.steps) wfall(M.prof, M.prof.label || 'Profit bridge'); else paired(M.prof, M.prof && M.prof.label || 'Profit by business');
     wfall(M.cash, 'Cash bridge');
     // liquidity: horizontal bars of cash vs obligations
