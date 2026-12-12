@@ -56,6 +56,53 @@ body{margin:0;background:color-mix(in srgb,var(--color-bg) 90%,#c8b48a);overflow
 .dm-tab { border: 0; background: none; font: inherit; font-size: 16px; color: var(--dm-muted); padding: 8px 0 10px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .dm-tab:hover { color: var(--dm-ink); }
 .dm-tab[aria-selected="true"] { color: var(--dm-ink); border-bottom-color: var(--dm-red); }
+/* home */
+.hm-hero { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr); gap: 44px; padding: 6px 0 34px; border-bottom: 1px solid var(--dm-rule); }
+@media (max-width: 860px) { .hm-hero { grid-template-columns: 1fr; gap: 28px; } }
+.hm-h1 { font-family: var(--dm-serif); font-weight: 600; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.12; margin: 0 0 18px; max-width: 20ch; text-wrap: balance; }
+.hm-lede { font-size: 17px; line-height: 1.6; max-width: 58ch; margin: 0 0 24px; }
+.hm-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.hm-btn { font-family: var(--dm-cond); font-size: 15px; letter-spacing: 0.02em; padding: 10px 16px; border: 1px solid var(--dm-ink); background: transparent; color: var(--dm-ink); cursor: pointer; text-decoration: none; }
+.hm-btn:hover { background: color-mix(in srgb, var(--dm-ink) 7%, transparent); }
+.hm-btn-main { background: var(--dm-red); border-color: var(--dm-red); color: #fff; }
+.hm-btn-main:hover { background: color-mix(in srgb, var(--dm-red) 85%, #000); }
+.hm-btn:focus-visible { outline: 2px solid var(--dm-red); outline-offset: 2px; }
+.hm-ladder { border-left: 1px solid var(--dm-rule); padding-left: 28px; }
+@media (max-width: 860px) { .hm-ladder { border-left: 0; padding-left: 0; } }
+.hm-ladder-h { font-family: var(--dm-cond); font-size: 14px; color: var(--dm-muted); margin: 4px 0 10px; }
+.hm-ladder ol { list-style: none; margin: 0; padding: 0; }
+.hm-ladder li { display: grid; grid-template-columns: minmax(0, 1fr) 54px 60px; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--dm-rule); cursor: pointer; }
+.hm-ladder li:hover .n { text-decoration: underline; }
+.hm-ladder .n { font-size: 15px; }
+.hm-ladder .c { font-family: var(--dm-serif); font-size: 18px; text-align: right; font-variant-numeric: tabular-nums; }
+.hm-ladder .bar { height: 6px; background: var(--dm-rule); position: relative; }
+.hm-ladder .bar i { position: absolute; inset: 0 auto 0 0; background: var(--dm-muted); }
+.hm-ladder li.r .n, .hm-ladder li.r .c { color: var(--dm-red); } .hm-ladder li.r .bar i { background: var(--dm-red); }
+.hm-ladder li.a .n, .hm-ladder li.a .c { color: var(--dm-amber); } .hm-ladder li.a .bar i { background: var(--dm-amber); }
+.hm-ladder-f { font-family: var(--dm-cond); font-size: 13px; color: var(--dm-muted); margin: 10px 0 0; }
+.hm-band { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr); gap: 44px; padding: 30px 0; border-bottom: 1px solid var(--dm-rule); margin-bottom: 28px; }
+@media (max-width: 860px) { .hm-band { grid-template-columns: 1fr; gap: 24px; } }
+.hm-h2 { font-family: var(--dm-serif); font-style: italic; font-weight: 400; font-size: 22px; color: var(--dm-green); margin: 0 0 12px; }
+.hm-why p { font-size: 16px; line-height: 1.65; max-width: 62ch; margin: 0 0 12px; }
+.hm-facts { display: grid; gap: 18px; align-content: start; }
+.hm-facts div { border-top: 2px solid var(--dm-ink); padding-top: 8px; }
+.hm-facts b { display: block; font-family: var(--dm-serif); font-size: 24px; font-weight: 600; }
+.hm-facts span { font-family: var(--dm-cond); font-size: 15px; color: var(--dm-muted); }
+.hm-steps { margin: 0 0 34px; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 960px) { .hm-steps { grid-template-columns: 1fr 1fr; } } @media (max-width: 560px) { .hm-steps { grid-template-columns: 1fr; } }
+.hm-steps li { counter-increment: s; font-size: 15px; line-height: 1.55; }
+.hm-steps li::before { content: counter(s); display: block; font-family: var(--dm-serif); font-size: 34px; color: var(--dm-red); line-height: 1; margin-bottom: 8px; }
+.hm-steps b { display: block; font-family: var(--dm-serif); font-size: 17px; margin-bottom: 4px; }
+.hm-stagekey { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--dm-rule); margin-bottom: 34px; }
+@media (max-width: 860px) { .hm-stagekey { grid-template-columns: 1fr 1fr; } } @media (max-width: 520px) { .hm-stagekey { grid-template-columns: 1fr; } }
+.hm-stagekey div { padding: 12px 16px 14px 14px; border-bottom: 1px solid var(--dm-rule); border-left: 4px solid var(--dm-muted); }
+.hm-stagekey .k-red { border-left-color: var(--dm-red); } .hm-stagekey .k-amb { border-left-color: var(--dm-amber); }
+.hm-stagekey b { display: block; font-family: var(--dm-serif); font-size: 17px; margin-bottom: 4px; }
+.hm-stagekey .k-red b { color: var(--dm-red); } .hm-stagekey .k-amb b { color: var(--dm-amber); }
+.hm-stagekey span { font-size: 14px; line-height: 1.5; color: var(--dm-muted); }
+.hm-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; padding-top: 22px; border-top: 2px solid var(--dm-ink); }
+@media (max-width: 760px) { .hm-foot { grid-template-columns: 1fr; gap: 10px; } }
+.hm-foot p { font-size: 15px; line-height: 1.6; color: var(--dm-muted); margin: 0; }
 /* lead + rail */
 .dm-lead { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 36px; padding-bottom: 26px; border-bottom: 1px solid var(--dm-rule); margin-bottom: 24px; }
 @media (max-width: 760px) { .dm-lead { grid-template-columns: 1fr; } }
@@ -511,7 +558,8 @@ body{background:light-dark(#ffffff,#0f1722)}
     <h1 class="dm-title" id="title"><span class="dm-mark"></span>US Distress Monitor</h1>
     <p class="dm-tagline">Which US-listed companies are heading for a restructuring, and why. Built from SEC filings, financial statements and news.</p>
     <nav class="dm-nav" role="tablist" aria-label="Views">
-      <button class="dm-tab" role="tab" data-tab="overview" aria-selected="true"><b>1</b>Executive summary</button>
+      <button class="dm-tab" role="tab" data-tab="home" aria-selected="true">Home</button>
+      <button class="dm-tab" role="tab" data-tab="overview" aria-selected="false"><b>1</b>Executive summary</button>
       <button class="dm-tab" role="tab" data-tab="screener" aria-selected="false"><b>2</b>Screen</button>
       <button class="dm-tab" role="tab" data-tab="company" aria-selected="false"><b>3</b>Company diagnostic</button>
       <button class="dm-tab" role="tab" data-tab="pov" aria-selected="false"><b>4</b>Point of View</button>
@@ -520,7 +568,70 @@ body{background:light-dark(#ffffff,#0f1722)}
     </nav>
   </header>
 
-  <section class="dm-section" id="overview">
+  <section class="dm-section" id="home">
+    <div class="hm-hero">
+      <div class="hm-hero-text">
+        <h2 class="hm-h1">Find the US-listed companies that will need a restructuring before the market prices it in.</h2>
+        <p class="hm-lede">The US Distress Monitor tests every company listed on a US exchange against one question: can it pay what it owes, at the price money costs today? It reads each company's latest SEC filings, financial statements and news, sorts it into a stage of distress, and says why in plain English.</p>
+        <div class="hm-cta">
+          <button class="hm-btn hm-btn-main" type="button" data-goto="screener">Open the screen</button>
+          <button class="hm-btn" type="button" data-goto="overview">Read the executive summary</button>
+          <button class="hm-btn" type="button" id="hm-guide">Download the guide (PDF)</button>
+        </div>
+      </div>
+      <div class="hm-ladder" aria-label="Companies by stage">
+        <p class="hm-ladder-h">Today's count, <span id="hm-total">…</span> companies</p>
+        <ol id="hm-stages"></ol>
+        <p class="hm-ladder-f" id="hm-asof"></p>
+        <p class="hm-ladder-f" id="hm-guide-msg" role="status"></p>
+      </div>
+    </div>
+
+    <div class="hm-band">
+      <div class="hm-why">
+        <h3 class="hm-h2">Why this tracker</h3>
+        <p>Credit has turned. Money costs more than at any point since 2007: the 10-year Treasury sits near <b>5.0%</b>, so a high-yield borrower refinancing today pays about <b><span class="hm-rhy">8.6</span>%</b>. Much of corporate America borrowed at half that. The pain arrives one maturity at a time, and it rarely makes the news until the 8-K is filed.</p>
+        <p>Defaults have also changed shape. Most now happen out of court, as distressed exchanges, forbearance deals and payment-in-kind interest, so a company can be in trouble long before the word bankruptcy appears. Historical scores such as Altman's Z are a good start, but they were not built for this rate level.</p>
+        <p>This tracker re-tests every company each business day against today's rates. It is built for restructuring advisers looking for mandates, credit and distressed-debt investors, lenders watching a book, and anyone who wants to know which names are next.</p>
+      </div>
+      <div class="hm-facts">
+        <div><b>4,800+</b><span>US-listed companies screened, not a hand-picked list</span></div>
+        <div><b>Daily</b><span>SEC filings and news refreshed each US business day, full statements every Saturday</span></div>
+        <div><b>3 years</b><span>of annual results and up to 11 quarters behind each company page</span></div>
+        <div><b>Plain English</b><span>every stage comes with the reasons behind it</span></div>
+      </div>
+    </div>
+
+    <h3 class="hm-h2">How to use it</h3>
+    <ol class="hm-steps">
+      <li><b>Start with the executive summary.</b> It gives the state of the market in one page: how many companies are stressed or worse, how much debt they carry, which sectors are worst hit and what was filed this week.</li>
+      <li><b>Narrow the field on the screen.</b> Filter by stage, sector, debt size or text search. The table ranks the worst first and the Why column gives the reason for each company in one line. Sort by any column.</li>
+      <li><b>Open a company.</b> Click any row for the diagnostic: key figures from the latest 10-Q or 10-K, a decision tree of the tests the company passes and fails, three years of financials, debt maturities, filings and 180 days of news.</li>
+      <li><b>Read the Point of View.</b> A one-page consulting-style view of the company: the governing thought, ten rated issues from top line to going concern, and the capital structure and liquidity section with the debt stack, maturity wall and sources and uses of cash.</li>
+      <li><b>Step back to the sector view.</b> See where distress is concentrating and how much debt sits behind it, sector by sector.</li>
+    </ol>
+
+    <h3 class="hm-h2">What each stage means</h3>
+    <div class="hm-stagekey">
+      <div class="k-red"><b>Defaulted</b><span>Chapter 11, a missed interest payment or debt accelerated by lenders.</span></div>
+      <div class="k-red"><b>Restructuring</b><span>A forbearance deal or restructuring support agreement is in place.</span></div>
+      <div class="k-red"><b>Distressed</b><span>Cannot meet debt due within a year and is too weak to refinance it, burns cash with negative EBITDA, has under 12 months of cash, or cannot cover interest at today's rates.</span></div>
+      <div class="k-amb"><b>Stressed</b><span>Two or more warning signs: thin interest cover at today's rates, high leverage, a maturity wall it cannot fund, a covenant breach or under 24 months of cash.</span></div>
+      <div class="k-amb"><b>Funding: critical / tight</b><span>Little or no debt, but cash runs out within 12 or 24 months. Usually early-stage biotech and tech.</span></div>
+      <div class="k-mut"><b>Watch</b><span>Early signs only: falling revenue or margins, a weak Altman Z'', a late filing or negative news.</span></div>
+      <div class="k-mut"><b>Performing</b><span>Passes every test.</span></div>
+      <div class="k-mut"><b>Not assessed</b><span>Banks, insurers, BDCs and mortgage REITs, where borrowing is the business and these tests do not apply.</span></div>
+    </div>
+
+    <div class="hm-foot">
+      <div><h3 class="hm-h2">Where the data comes from</h3>
+        <p>Financial statements and filings come from SEC EDGAR (XBRL company facts, 10-K, 10-Q and 8-K filings). News comes from Google News. Market rates are the 10-year Treasury and the ICE BofA US High Yield spread as of December 2026. Figures are computed by code, not typed by hand.</p></div>
+      <div><h3 class="hm-h2">Read it with care</h3>
+        <p>The tracker reads filings automatically, so it can misread one: a filing that mentions another company's bankruptcy, or a debt table that does not add up. Each company page links to the source filing, so check it before you rely on a number. Nothing here is investment advice.</p></div>
+    </div>
+  </section>
+
+  <section class="dm-section" id="overview" hidden>
     <div class="mb-gt" data-draw="ov-gt" data-source="companies sectors events"></div>
     <div class="mb-kl" data-draw="ov-kl" data-source="companies sectors events"></div>
     <div class="dm-lead" hidden>
@@ -895,6 +1006,41 @@ window.DMSECT = (store) => { const c = store.companies, s = store.sectors; if (!
   dash.onData(show);
 })();
 
+// ---------- guide download ----------
+(() => {
+  const btn = document.getElementById('hm-guide'), msg = document.getElementById('hm-guide-msg'); if (!btn) return;
+  const say = (t) => { if (msg) msg.textContent = t; };
+  let dl = null; try { if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { dl = d; }).catch(() => {}); } catch (e) {}
+  btn.addEventListener('click', async () => {
+    if (!dl) { say('Downloads are not available in this view. Open the app in a browser at claude.ai to save the guide.'); return; }
+    btn.disabled = true; say('Preparing the guide…');
+    try { const r = await fetch('US-Distress-Monitor-Guide.pdf'); if (!r.ok) throw { code: 'fetch' };
+      await dl.save({ filename: 'US-Distress-Monitor-Guide.pdf', data: await r.blob() }); say('Guide saved.'); }
+    catch (e) { const c = e && e.code; say(c === 'declined' ? 'Download cancelled.' : c === 'rate_limited' ? 'A save prompt is already open; try again in a moment.' : c === 'fetch' ? 'The guide could not be loaded; refresh the page and try again.' : 'The guide could not be saved here. Open the app in a browser at claude.ai to save it.'); }
+    finally { btn.disabled = false; } });
+})();
+
+// ---------- home page ----------
+(() => {
+  const ORDER = [['Defaulted', 'r'], ['Restructuring', 'r'], ['Distressed', 'r'], ['Stressed', 'a'], ['Funding: critical', 'a'], ['Funding: tight', 'a'], ['Watch', ''], ['Performing', ''], ['Not assessed', '']];
+  const draw = () => { const d = dash.data('companies'); if (d.status !== 'ok' || !d.data.length) return;
+    const n = {}, debt = {}; d.data.forEach((c) => { n[c.tier] = (n[c.tier] || 0) + 1; debt[c.tier] = (debt[c.tier] || 0) + (+c.total_debt || 0); });
+    const max = Math.max(...ORDER.map(([t]) => n[t] || 0)), ol = document.getElementById('hm-stages'); if (!ol) return; ol.textContent = '';
+    ORDER.forEach(([t, k]) => { const li = document.createElement('li'); li.className = k; li.title = 'Show these companies on the screen';
+      const a = document.createElement('span'); a.className = 'n'; a.textContent = t;
+      const b = document.createElement('span'); b.className = 'bar'; const i = document.createElement('i'); i.style.width = (100 * (n[t] || 0) / max) + '%'; b.appendChild(i);
+      const c = document.createElement('span'); c.className = 'c'; c.textContent = (n[t] || 0).toLocaleString('en-US');
+      li.append(a, b, c);
+      li.addEventListener('click', () => { const f = document.getElementById('f-tier'); const v = { Defaulted: 'severe', Restructuring: 'severe', Distressed: 'severe', Stressed: 'Stressed', 'Funding: critical': 'funding', 'Funding: tight': 'funding', Watch: 'Watch', Performing: 'Performing' }[t];
+        if (f && v) { f.value = v; f.dispatchEvent(new Event('change', { bubbles: true })); } window.DM.showTab('screener'); window.scrollTo(0, 0); });
+      ol.appendChild(li); });
+    const tot = document.getElementById('hm-total'); if (tot) tot.textContent = d.data.length.toLocaleString('en-US');
+    const fl = ['Defaulted', 'Restructuring', 'Distressed', 'Stressed'], fd = fl.reduce((s, t) => s + (debt[t] || 0), 0), fn = fl.reduce((s, t) => s + (n[t] || 0), 0);
+    const f = document.getElementById('hm-asof'); if (f) f.textContent = `${fn.toLocaleString('en-US')} companies are stressed or worse, owing $${(fd / 1e9 >= 1000 ? (fd / 1e12).toFixed(2) + ' trillion' : Math.round(fd / 1e9) + ' billion')}. Click a stage to see them.`;
+    if (window.DMSTAGE) document.querySelectorAll('.hm-rhy').forEach((e) => { e.textContent = (DMSTAGE.rates.R_HY * 100).toFixed(1); }); };
+  dash.onData(draw); draw();
+})();
+
 (() => {
   const S = window.DM = window.DM || {};
   S.sel = null; S.sort = { key: 'stage_n', dir: -1 }; S.limit = 100;
@@ -933,7 +1079,7 @@ window.DMSECT = (store) => { const c = store.companies, s = store.sectors; if (!
     late_filing: 'misses a filing deadline' };
   S.PRIORITY = ['chapter11', 'rsa', 'missed_interest', 'acceleration', 'forbearance', 'covenant_breach', 'going_concern', 'rating_filing', 'late_filing', 'covenant_waiver'];
   S.span = (text, field, cik, tag) => { const e = document.createElement(tag || 'b'); e.textContent = text; e.dataset.source = 'companies'; e.dataset.field = field; e.dataset.where = 'cik=' + cik; return e; };
-  const h = (location.hash || '').slice(1); if (['overview','screener','company','industries','filings','pov'].includes(h)) S.showTab(h);
+  const h = (location.hash || '').slice(1); if (['home','overview','screener','company','industries','filings','pov'].includes(h)) S.showTab(h);
   window.addEventListener('beforeprint', () => document.querySelectorAll('.dm-section').forEach((s) => { s.hidden = false; }));
 
   // tooltip helper
@@ -1839,7 +1985,7 @@ dash.calc('recent_flags', {
 (() => {
   const S = window.DM;
   const base = S.showTab; S.showTab = (t) => { base(t); requestAnimationFrame(() => window.dash.redrawAll()); };
-  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['overview','screener','company','industries','filings','pov'].includes(h)) base(h); });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['home','overview','screener','company','industries','filings','pov'].includes(h)) base(h); });
   // notes via db (private per person)
   let db = null, uid = null;
   const loadNotes = async () => {
