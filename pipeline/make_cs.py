@@ -135,8 +135,9 @@ def extract(cik, targets=()):
                 if len(re.findall(r'\b20[2-4]\d\b', hdr)) >= 4 or re.search(r'thereafter', hdr + labs, re.I): continue  # maturity ladder
                 if re.search(r'total (current )?assets|total liabilities|total equity|operating revenues?|net income|retained earnings|paid-in|common stock|interest on (long-term )?debt|operating leases|purchase obligations|ratio of debt|fuel and purchased', labs, re.I): continue  # statements, obligations or capitalisation tables
                 inst = sum(1 for r in t['r'] if re.search(r'notes?\b|bonds?|loans?\b|facilit|debentures?|term loan|due \d{4}|\d%|credit agreement|commercial paper|mortgage', r[0] or '', re.I))
-                if inst < 2: continue
                 rc = reconcile(t, targets)
+                # a debt-note table whose total row matches reported debt is kept even when its rows are named by issuer or currency
+                if inst < 2 and not (rc and rc[0] <= 0.05 and DEBT_NOTE.search((t.get('n') or '') + ' ' + (t.get('t') or '')) and len(t['r']) >= 4): continue
                 if rc and rc[0] <= 0.25:
                     sc = score_table(t); ctx = (t.get('n') or '') + ' ' + (t.get('t') or '')
                     if re.search(r'fair value|acquisition|investment|segment|lease|interest expense|pension|tax', ctx, re.I) and not DEBT_NOTE.search(t.get('n') or ''): continue
@@ -253,6 +254,43 @@ def parse(raw, unit):
 CURATED = {"1749723": {"source": "Note 17 (Debt), Form 10-Q filed 16 Nov 2026", "terms": ["CoreCo Senior Term Loans: $607.8m principal ($571.3m take-back + $36.5m new money at a 4.0% discount), carried at $543.2m. Term SOFR + 6.125% cash, or PIK at +1.50% for the first 18 months. Amortisation about $1.5m a quarter from Dec 2026. Matures 11 Sep 2031.", "CoreCo Junior Term Loans: $103.0m principal (new money at a 3.0% discount), carried at $127.7m. Term SOFR + 8.125% cash, or PIK at +2.00% for the first 18 months. Amortisation about $0.3m a quarter from Dec 2026. Matures 11 Sep 2031. Make-whole for two years, then 3.0% and 1.5% prepayment premiums.", "Both CoreCo loans: first-priority liens on substantially all assets of the CoreCo Loan Parties; the CoreCo LC Facility ranks senior on shared collateral.", "FLNG 2 Loan Note: $400.0m principal, carried at $330.5m. Term SOFR + 3.00%, all PIK, compounding quarterly. No amortisation; matures 11 Sep 2029. Secured on the FLNG 2 assets; back-to-back with $400.0m of non-recourse term loans at the unconsolidated FLNG 2 Parent.", "Carrying values include contingent and future interest for lenders treated as troubled debt restructuring, so they differ from principal: $1,001.4m carried vs $1,110.8m face across the three new facilities.", "Gain on restructuring of debt in Q3 FY26: $1,180.3m = $1,113.8m on the terminated debt + $66.5m on the EB-5 loan. Gain on extinguishment of debt: $384.7m. Both non-recurring."]}}  # hand-checked key terms, kept on every run
 
 
+
+def fit(rows, d):
+    """Make the parsed instrument rows add up to reported debt, or give up. Tries the table as read, a units slip
+    (thousands against millions), and dropping subtotal rows that repeat the rows above them."""
+    labs = [x[0].strip().lower() for x in rows if x[1]]
+    if labs and len(set(labs)) < 0.7 * len(labs):  # rows named by issuer, not instrument: not a usable stack
+        return []
+    ok = lambda rs: rs and 0.65 <= sum(x[1] for x in rs) / d <= 1.35
+    if ok(rows):
+        return rows
+    for k in (1000.0, 0.001):
+        rs = [[x[0], x[1] * k, (x[2] * k if isinstance(x[2], (int, float)) else x[2])] + list(x[3:]) for x in rows]
+        if ok(rs):
+            return rs
+    # drop rows equal (within 1%) to the sum of a run of rows directly above them: hidden subtotals
+    rs = list(rows); changed = True
+    while changed and len(rs) > 2:
+        changed = False
+        for i in range(2, len(rs)):
+            for j in range(0, i - 1):
+                s_ = sum(x[1] for x in rs[j:i])
+                if s_ and abs(rs[i][1] - s_) <= 0.01 * abs(s_):
+                    rs = rs[:i] + rs[i + 1:]; changed = True; break
+            if changed:
+                break
+    if ok(rs):
+        return rs
+    # a table that also lists the prior period or a second registrant in the same column set: keep the largest rows that fit
+    srt = sorted(rs, key=lambda x: -x[1]); acc = []; t = 0
+    for x in srt:
+        if t + x[1] <= 1.05 * d:
+            acc.append(x); t += x[1]
+    if acc and len(acc) >= 2 and 0.9 <= t / d <= 1.05 and len(acc) >= 0.5 * len(rs):
+        order = {id(x): i for i, x in enumerate(rs)}
+        return sorted(acc, key=lambda x: order[id(x)])
+    return []
+
 def main():
     ap = argparse.ArgumentParser(description="Capital structure package for every Point of View company -> cs_00..31.json")
     ap.add_argument("--data", required=True, help="folder with companies.json, fl_*.json and pv_*.json (and povs.json if present)")
@@ -283,9 +321,11 @@ def main():
             err += 1
             continue
         rows, cols, stated = parse(v.get("raw"), v.get("unit")) if v.get("raw") else ([], [], None)
-        tot = sum(x[1] for x in rows); d = r.get("total_debt")
-        if rows and d and not (0.65 <= tot / d <= 1.35):
-            rows, dropped = [], dropped + 1
+        d = r.get("total_debt")
+        if rows and d:
+            rows = fit(rows, d)
+            if not rows:
+                dropped += 1
         e = {}
         if rows:
             e.update(inst=rows, cols=cols, isrc=v.get("source")); n_inst += 1

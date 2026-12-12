@@ -364,12 +364,13 @@ def extract(html_bytes, form, url):
         except Exception:
             g = []
         nums = sum(1 for r in g for c in r[1:] if isnum(c))
-        if any(EXH_NO.match(clean(td.text_content())) for td in v.iter("td") if True) and "xhibit" in clean(v.text_content())[:400].lower() or \
-                (it in ("6",) and is_q) or (it in ("15",) and not is_q):
+        is_exh = any(EXH_NO.match(clean(td.text_content())) for td in v.iter("td") if True) and "xhibit" in clean(v.text_content())[:400].lower()
+        if is_exh or (it in ("6",) and is_q) or (it in ("15",) and not is_q):
             exh_tables.append(v)
         if len(g) < 2 or nums < 2:
             continue
-        if (is_q and p == "II" and it == "6") or (not is_q and it == "15") or not it:
+        # financial statement notes filed under Item 15 (Oracle and others) are kept; exhibit lists are not
+        if (is_q and p == "II" and it == "6") or (not is_q and it == "15" and (is_exh or not note)) or not it:
             continue
         title, unit = "", ""
         for kind2, v2, *_ in reversed(ann[max(0, i - 8):i]):
@@ -468,6 +469,7 @@ def main():
     ap.add_argument("--ciks", default="")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--all", action="store_true", help="every company with a profile, not only flagged ones")
+    ap.add_argument("--ciks-file", default="", help="file with one CIK per line: only these companies, merged into the extracts already there")
     ap.add_argument("--shards", default="", help="only companies whose cik mod 160 falls in this range, e.g. 0-39; only those fl_ files are written (keeps memory down)")
     ap.add_argument("--rest-out", default="", help="with --all: write companies that are not flagged here instead of --out")
     a = ap.parse_args()
@@ -483,6 +485,9 @@ def main():
         cut = (dt.date.today() - dt.timedelta(days=a.since_days)).isoformat()
         todo = {c: p for c, p in todo.items()
                 if any((p.get("latest") or {}).get(f, {}).get("date", "") >= cut for f in ("10-Q", "10-K"))}
+    if a.ciks_file:
+        keep = {x.strip() for x in open(a.ciks_file).read().split()}
+        todo = {c: p for c, p in todo.items() if str(c) in keep}
     rng = range(NSHARD)
     if a.shards:
         lo, hi = (int(x) for x in a.shards.split("-")); rng = range(lo, hi + 1)
@@ -504,7 +509,10 @@ def main():
     for root, keep in outs:
         for k in rng:
             part = {c: v for c, v in shards.get(k, {}).items() if keep(c)}
-            with open(os.path.join(root, f"fl_{k:03d}.json"), "w") as f:
+            fp = os.path.join(root, f"fl_{k:03d}.json")
+            if (a.ciks or a.ciks_file) and os.path.exists(fp):  # targeted run: merge into the extracts already there
+                old = json.load(open(fp)); old.update(part); part = old
+            with open(fp, "w") as f:
                 json.dump(part, f, separators=(",", ":"), ensure_ascii=False)
             n += len(part)
     print("written", n, "companies in", NSHARD, "files", flush=True)
