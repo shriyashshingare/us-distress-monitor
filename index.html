@@ -56,6 +56,30 @@ body{margin:0;background:color-mix(in srgb,var(--color-bg) 90%,#c8b48a);overflow
 .dm-tab { border: 0; background: none; font: inherit; font-size: 16px; color: var(--dm-muted); padding: 8px 0 10px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .dm-tab:hover { color: var(--dm-ink); }
 .dm-tab[aria-selected="true"] { color: var(--dm-ink); border-bottom-color: var(--dm-red); }
+/* update status */
+.us-head { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); gap: 40px; padding-bottom: 22px; border-bottom: 1px solid var(--dm-rule); }
+@media (max-width: 820px) { .us-head { grid-template-columns: 1fr; gap: 16px; } }
+.us-h { font-size: clamp(26px, 3vw, 34px); max-width: 22ch; }
+.us-sub { font-size: 16px; line-height: 1.6; max-width: 62ch; margin: 0; }
+.us-run { border-left: 1px solid var(--dm-rule); padding-left: 24px; }
+@media (max-width: 820px) { .us-run { border-left: 0; padding-left: 0; } }
+.us-k { font-family: var(--dm-cond); font-size: 13px; color: var(--dm-muted); margin: 0; }
+.us-v { font-family: var(--dm-serif); font-size: 17px; margin: 2px 0 12px; }
+.us-v.live { color: var(--dm-amber); }
+.us-steps { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; }
+.us-steps li { padding: 2px 0; color: var(--dm-muted); } .us-steps li.done { color: var(--dm-ink); } .us-steps li.done::before { content: "\2713  "; color: var(--dm-green); } .us-steps li.now { color: var(--dm-amber); font-weight: 600; } .us-steps li.now::before { content: "\25B8  "; }
+.us-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding: 22px 0 26px; }
+@media (max-width: 820px) { .us-bars { grid-template-columns: 1fr 1fr; } }
+.us-bar b { display: block; font-family: var(--dm-serif); font-size: 28px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.us-bar span { font-family: var(--dm-cond); font-size: 14px; color: var(--dm-muted); }
+.us-bar .track { height: 6px; background: var(--dm-rule); margin: 8px 0 6px; position: relative; } .us-bar .track i { position: absolute; inset: 0 auto 0 0; background: var(--dm-green); }
+.us-bar.low .track i { background: var(--dm-amber); } .us-bar.low b { color: var(--dm-amber); }
+.us-load { font-family: var(--dm-cond); color: var(--dm-muted); margin: 0; grid-column: 1 / -1; }
+.us-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.us-count { font-family: var(--dm-cond); color: var(--dm-muted); font-size: 15px; }
+.us-table td.ok { color: var(--dm-green); } .us-table td.no { color: var(--dm-red); } .us-table td.part { color: var(--dm-amber); }
+.us-table tbody tr { cursor: pointer; } .us-table tbody tr:hover td { background: color-mix(in srgb, var(--dm-ink) 4%, transparent); }
+.us-note { font-size: 14px; color: var(--dm-muted); line-height: 1.55; max-width: 90ch; }
 /* home */
 .hm-hero { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr); gap: 44px; padding: 6px 0 34px; border-bottom: 1px solid var(--dm-rule); }
 @media (max-width: 860px) { .hm-hero { grid-template-columns: 1fr; gap: 28px; } }
@@ -565,6 +589,7 @@ body{background:light-dark(#ffffff,#0f1722)}
       <button class="dm-tab" role="tab" data-tab="pov" aria-selected="false"><b>4</b>Point of View</button>
       <span class="mb-navsep" aria-hidden="true"></span>
       <button class="dm-tab" role="tab" data-tab="industries" aria-selected="false">Sector view</button>
+      <button class="dm-tab" role="tab" data-tab="status" aria-selected="false">Update status</button>
     </nav>
   </header>
 
@@ -861,6 +886,36 @@ body{background:light-dark(#ffffff,#0f1722)}
     <div data-draw="pov-full" data-source="povs companies"></div>
   </section>
 
+  <section class="dm-section" id="status" hidden>
+    <div class="us-head">
+      <div>
+        <h2 class="hm-h1 us-h">Which companies are up to date</h2>
+        <p class="us-sub">Every company should have statements from its latest filing, a Point of View with the one-page layout, and the capital structure and liquidity section in the New Fortress Energy format. This page checks each one against the files the app is serving right now.</p>
+      </div>
+      <div class="us-run" id="us-run"><p class="us-k">Last published</p><p class="us-v" id="us-pub">…</p><p class="us-k">Refresh run</p><p class="us-v" id="us-prog">Checking…</p></div>
+    </div>
+    <div class="us-bars" id="us-bars"><p class="us-load" id="us-load">Loading the coverage files…</p></div>
+    <div class="dm-filters us-filters">
+      <input class="dm-input" id="us-q" type="search" placeholder="Search ticker or company" aria-label="Search ticker or company">
+      <select class="dash-select" id="us-f" aria-label="Show">
+        <option value="missing">Missing something</option>
+        <option value="all">All companies</option>
+        <option value="done">Complete</option>
+        <option value="no-cs">No capital structure section</option>
+        <option value="no-pv">No Point of View</option>
+        <option value="no-st">No statements</option>
+        <option value="stale">Statements older than the latest filing</option>
+      </select>
+      <select class="dash-select" id="us-stage" aria-label="Stage"><option value="">All stages</option></select>
+      <span class="us-count" id="us-count"></span>
+    </div>
+    <div class="dm-tablewrap"><table class="dm-table us-table">
+      <thead><tr><th>Ticker</th><th>Company</th><th>Stage</th><th>Latest filing</th><th>Statements to</th><th>Point of View</th><th>One-pager</th><th>Capital structure</th><th>Status</th></tr></thead>
+      <tbody id="us-body"></tbody></table></div>
+    <p><button class="dm-more" type="button" id="us-more" hidden>Show more</button></p>
+    <p class="us-note">A company is complete when all three parts are present and its statements reach the quarter of its latest 10-Q or 10-K. "Debt stack" means the debt note was read instrument by instrument, as for New Fortress Energy; "Summary" means the section is built from the balance sheet and the filing's own liquidity text because the debt table could not be reconciled to reported debt.</p>
+  </section>
+
   <section class="dm-section" id="industries" hidden>
     <div class="mb-gt" data-draw="ind-gt" data-source="sectors"></div>
     <div class="dm-card" id="ind-chartcard"><h3>Share of companies flagged, by sector</h3></div>
@@ -1079,7 +1134,7 @@ window.DMSECT = (store) => { const c = store.companies, s = store.sectors; if (!
     late_filing: 'misses a filing deadline' };
   S.PRIORITY = ['chapter11', 'rsa', 'missed_interest', 'acceleration', 'forbearance', 'covenant_breach', 'going_concern', 'rating_filing', 'late_filing', 'covenant_waiver'];
   S.span = (text, field, cik, tag) => { const e = document.createElement(tag || 'b'); e.textContent = text; e.dataset.source = 'companies'; e.dataset.field = field; e.dataset.where = 'cik=' + cik; return e; };
-  const h = (location.hash || '').slice(1); if (['home','overview','screener','company','industries','filings','pov'].includes(h)) S.showTab(h);
+  const h = (location.hash || '').slice(1); if (['home','overview','screener','company','industries','filings','pov','status'].includes(h)) S.showTab(h);
   window.addEventListener('beforeprint', () => document.querySelectorAll('.dm-section').forEach((s) => { s.hidden = false; }));
 
   // tooltip helper
@@ -1985,7 +2040,7 @@ dash.calc('recent_flags', {
 (() => {
   const S = window.DM;
   const base = S.showTab; S.showTab = (t) => { base(t); requestAnimationFrame(() => window.dash.redrawAll()); };
-  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['home','overview','screener','company','industries','filings','pov'].includes(h)) base(h); });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['home','overview','screener','company','industries','filings','pov','status'].includes(h)) base(h); });
   // notes via db (private per person)
   let db = null, uid = null;
   const loadNotes = async () => {
@@ -2549,6 +2604,72 @@ dash.calc('recent_flags', {
   const base = S.showTab; S.showTab = (t) => { base(t); requestAnimationFrame(() => S.mbbDecorate()); };
   const bo = S.open; S.open = (cik) => { bo(cik); ['co-gt', 'co-tree'].forEach((n) => dash.draw(n)); S.mbbDecorate(); };
 })();
+
+// ---------- update status ----------
+(() => {
+  const S = window.DM; const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, '0');
+  const shards = { st: {}, pv: {}, cs: {} }; let loaded = false, loading = false, rows = [], shown = 200;
+  const fmtD = (iso) => { if (!iso) return '—'; const d = new Date(iso + 'T00:00:00Z'); return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+  const qEnd = (iso) => { if (!iso) return null; const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(1); return d.toISOString().slice(0, 7); };
+  const getJSON = (f) => fetch(f, { cache: 'no-store' }).then((r) => r.ok ? r.json() : {}).catch(() => ({}));
+  async function load() {
+    if (loaded || loading) return; loading = true;
+    const jobs = []; let done = 0; const tot = 96;
+    for (const k of ['st', 'pv', 'cs']) for (let i = 0; i < 32; i++) jobs.push(() => getJSON(`${k}_${pad(i)}.json`).then((j) => { Object.assign(shards[k], j || {}); done++; const l = $('us-load'); if (l) l.textContent = `Loading the coverage files… ${done} of ${tot}`; }));
+    const run = async () => { while (jobs.length) await jobs.shift()(); }; await Promise.all([run(), run(), run(), run(), run(), run()]);
+    loaded = true; loading = false; build(); }
+  function build() {
+    const comp = dash.data('companies').data || [], prof = dash.data('profiles').data || {}, povs = dash.data('povs').data || [];
+    const cur = new Set((Array.isArray(povs) ? povs : []).filter((p) => p.scope === 'company').map((p) => String(p.key)));
+    rows = comp.map((c) => { const k = String(c.cik), st = shards.st[k], pv = shards.pv[k], cs = shards.cs[k], p = prof[k] || {}, L = p.latest || {};
+      const lq = L['10-Q'] && L['10-Q'].date, lk = L['10-K'] && L['10-K'].date, latest = [lq, lk].filter(Boolean).sort().pop() || null;
+      const ends = st && st.q && st.q.end || [], stEnd = ends.length ? ends[ends.length - 1] : null;
+      // statements are current if their last quarter ended within ~120 days before the latest periodic filing
+      const stale = !!(stEnd && latest && (new Date(latest) - new Date(stEnd)) / 864e5 > 135);
+      const hasPv = !!pv || cur.has(k), hasMbb = !!(pv && pv.mbb) || cur.has(k);
+      const csKind = cs ? (cs.inst && cs.inst.length ? 'Debt stack' : 'Summary') : null;
+      const ok = !!stEnd && !stale && hasPv && hasMbb && !!csKind;
+      return { c, k, latest, stEnd, stale, hasPv, hasMbb, csKind, ok, curated: cur.has(k) }; });
+    const n = rows.length, cnt = (f) => rows.filter(f).length;
+    const bars = [['Statements from the latest filing', cnt((r) => r.stEnd && !r.stale)], ['Point of View', cnt((r) => r.hasPv)], ['One-page layout', cnt((r) => r.hasMbb)], ['Capital structure section', cnt((r) => r.csKind)]];
+    const B = $('us-bars'); B.textContent = '';
+    bars.forEach(([t, v]) => { const d = document.createElement('div'); d.className = 'us-bar' + (v / n < 0.9 ? ' low' : '');
+      const b = document.createElement('b'); b.textContent = `${v.toLocaleString('en-US')} / ${n.toLocaleString('en-US')}`;
+      const tr = document.createElement('div'); tr.className = 'track'; const i = document.createElement('i'); i.style.width = (100 * v / n) + '%'; tr.appendChild(i);
+      const sp = document.createElement('span'); sp.textContent = `${t} · ${Math.round(100 * v / n)}%`; d.append(b, tr, sp); B.appendChild(d); });
+    const sel = $('us-stage'); if (sel.options.length < 2 && window.DMSTAGE) Object.keys(DMSTAGE.RANK).forEach((t) => { const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
+    draw(); }
+  function draw() {
+    const q = ($('us-q').value || '').trim().toLowerCase(), f = $('us-f').value, sg = $('us-stage').value;
+    const list = rows.filter((r) => (!q || (r.c.ticker || '').toLowerCase().includes(q) || (r.c.name || '').toLowerCase().includes(q)) && (!sg || r.c.tier === sg) &&
+      (f === 'all' || (f === 'missing' && !r.ok) || (f === 'done' && r.ok) || (f === 'no-cs' && !r.csKind) || (f === 'no-pv' && !r.hasPv) || (f === 'no-st' && !r.stEnd) || (f === 'stale' && r.stale)))
+      .sort((a, b) => ((b.c.stage_n || 0) - (a.c.stage_n || 0)) || ((+b.c.total_debt || 0) - (+a.c.total_debt || 0)));
+    $('us-count').textContent = `${list.length.toLocaleString('en-US')} companies`;
+    const body = $('us-body'); body.textContent = '';
+    list.slice(0, shown).forEach((r) => { const tr = document.createElement('tr');
+      const td = (t, cls) => { const e = document.createElement('td'); e.textContent = t; if (cls) e.className = cls; tr.appendChild(e); };
+      td(r.c.ticker || '—'); td(r.c.name || ''); td(r.c.tier || '');
+      td(fmtD(r.latest)); td(r.stEnd ? fmtD(r.stEnd) + (r.stale ? ' (behind)' : '') : 'Missing', r.stEnd ? (r.stale ? 'part' : 'ok') : 'no');
+      td(r.hasPv ? (r.curated ? 'Hand-written' : 'Yes') : 'Missing', r.hasPv ? 'ok' : 'no');
+      td(r.hasMbb ? 'Yes' : 'Missing', r.hasMbb ? 'ok' : 'no');
+      td(r.csKind || 'Missing', r.csKind === 'Debt stack' ? 'ok' : r.csKind ? 'part' : 'no');
+      td(r.ok ? 'Complete' : 'Waiting for update', r.ok ? 'ok' : 'no');
+      tr.addEventListener('click', () => S.openPov(r.c.cik)); body.appendChild(tr); });
+    const m = $('us-more'); m.hidden = list.length <= shown; m.textContent = `Show more (${(list.length - shown).toLocaleString('en-US')} left)`; }
+  async function runInfo() {
+    const m = await getJSON('meta.json'); $('us-pub').textContent = m && m.updated ? new Date(m.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }) : 'Unknown';
+    const p = await getJSON('progress.json'), el = $('us-prog'); el.textContent = ''; el.classList.remove('live');
+    if (p && p.steps && p.steps.length) { const live = p.state === 'running'; el.classList.toggle('live', live);
+      const h = document.createElement('span'); h.textContent = live ? `Running since ${new Date(p.started).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : `Last run finished ${p.finished ? new Date(p.finished).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}`; el.appendChild(h);
+      const ol = document.createElement('ol'); ol.className = 'us-steps'; p.steps.forEach((s) => { const li = document.createElement('li'); li.className = s.state === 'done' ? 'done' : s.state === 'running' ? 'now' : ''; li.textContent = s.name + (s.note ? ` (${s.note})` : ''); ol.appendChild(li); }); el.appendChild(ol); }
+    else el.textContent = 'No run is reporting progress. Runs from the next refresh on report each step here.'; }
+  ['us-q', 'us-f', 'us-stage'].forEach((id) => { const e = $(id); e.addEventListener(id === 'us-q' ? 'input' : 'change', () => { shown = 200; if (loaded) draw(); }); });
+  $('us-more').addEventListener('click', () => { shown += 300; draw(); });
+  const prev = S.showTab; S.showTab = (t) => { prev(t); if (t === 'status') { runInfo(); if (!loaded) load(); else build(); } };
+  if ((location.hash || '') === '#status') { runInfo(); load(); }
+})();
+
 </script>
 </body>
 </html>
