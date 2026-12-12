@@ -298,7 +298,9 @@ def main():
             if e.get("inst"): e["isrc"] = CURATED[str(c)].get("source") or e["isrc"]
         if liq: e["liq"] = liq
         if cov: e["cov"] = cov
-        if e: shards[c % 32][str(c)] = e
+        if not e:  # no debt table or liquidity text could be read: the section is built from the balance sheet and statements
+            e["basis"] = "statements"
+        shards[c % 32][str(c)] = e
     os.makedirs(a.out, exist_ok=True)
     for i, d in shards.items():
         json.dump(d, open(os.path.join(a.out, f"cs_{i:02d}.json"), "w"), separators=(",", ":"), ensure_ascii=False)

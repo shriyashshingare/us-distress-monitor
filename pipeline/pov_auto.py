@@ -362,7 +362,12 @@ def build(c, st, fl, prof, evs, news, today):
     metric = [r for r in reasons if not any(w in r for w in ("agreement", "filing", "notice", "news", "doubt", "breach", "waiver", "acceleration", "default", "downgrade"))][:2]
     lead = hooks + metric
     if c.get("tier_old") is not None:  # first-principles stage: the reasons are already sentences
-        summary = f"Classed {c['tier']}" + (": " + reasons[0] if reasons else "") + (", and " + reasons[1] if len(reasons) > 1 else "") + "."
+        if reasons:
+            summary = f"Classed {c['tier']}: " + reasons[0] + (", and " + reasons[1] if len(reasons) > 1 else "") + "."
+        elif c.get("tier") == "Performing":
+            summary = f"Classed Performing: {c.get('name') or 'the company'} passes every credit test, covering its interest at today's refinancing rates and its near-term debt from cash and cash flow."
+        else:
+            summary = f"Classed {c['tier']}."
     else:
         summary = f"{c['tier']} tier on {len(reasons)} signals" + (", led by " + ", ".join(lead[:-1]) + (" and " if len(lead) > 1 else "") + lead[-1] if lead else "") + "."
 
