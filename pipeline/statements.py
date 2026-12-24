@@ -10,17 +10,20 @@ from concurrent.futures import ThreadPoolExecutor
 
 SHARDS = 32
 UA = None
+SCALE = {1809616: .001}      # Universe Pharmaceuticals files dollars as if they were thousands
+GAPS = {}
+BOOK = {}      # debt_book.json: companies whose debt lines are read off their own balance sheet (see debt_book.py)
 
 # (label, [concepts in priority order], kind) kind: flow | inst | eps
 PL = [
-    ("Revenue", ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "RevenuesNetOfInterestExpense", "Revenue", "RevenueFromContractsWithCustomers"], "flow"),
+    ("Revenue", ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "RevenueFromContractWithCustomerIncludingAssessedTax", "RegulatedAndUnregulatedOperatingRevenue", "SalesRevenueNet", "RevenuesNetOfInterestExpense", "Revenue", "RevenueFromContractsWithCustomers"], "flow"),
     ("Cost of revenue", ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold", "CostOfServices", "CostOfSales"], "flow"),
     ("Gross profit", ["GrossProfit"], "flow"),
     ("SG&A", ["SellingGeneralAndAdministrativeExpense", "GeneralAndAdministrativeExpense", "SellingGeneralAndAdministrativeExpense", "AdministrativeExpense"], "flow"),
     ("R&D", ["ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost", "ResearchAndDevelopmentExpense"], "flow"),
     ("Depreciation & amortisation", ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortisationExpense", "DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss"], "flow"),
     ("Operating income", ["OperatingIncomeLoss", "ProfitLossFromOperatingActivities"], "flow"),
-    ("Interest expense", ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestAndDebtExpense", "FinanceCosts", "InterestExpenseOnBorrowings"], "flow"),
+    ("Interest expense", ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestAndDebtExpense", "InterestExpenseOperating", "FinanceCosts", "InterestExpenseOnBorrowings"], "flow"),
     ("Pre-tax income", ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
                         "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments", "ProfitLossBeforeTax"], "flow"),
     ("Income tax", ["IncomeTaxExpenseBenefit", "IncomeTaxExpenseContinuingOperations"], "flow"),
@@ -131,6 +134,8 @@ def build(cik):
     if not j:
         return cik, None
     gaap = {**j.get("facts", {}).get("ifrs-full", {}), **j.get("facts", {}).get("us-gaap", {})}  # IFRS filers (20-F, 40-F) reporting in US dollars
+    for c, x in GAPS.get(str(int(cik)), {}).items():      # quarters the summary data leaves out (gap_facts.json, see gaps.py)
+        gaap[c] = {"units": {**gaap.get(c, {}).get("units", {}), "USD": gaap.get(c, {}).get("units", {}).get("USD", []) + x}}
     out = {"q": {}, "a": {}}
     tables = {"pl": PL, "bs": BS, "cf": CF}
     raw = {}
@@ -139,11 +144,20 @@ def build(cik):
             qm, am = {}, {}
             for c in concepts:  # first concept wins per period
                 q1, a1 = series(gaap, c, kind)
-                for k, v in q1.items():
-                    qm.setdefault(k, v)
-                for k, v in a1.items():
-                    am.setdefault(k, v)
+                for m, x in ((qm, q1), (am, a1)):
+                    for k, v in x.items():
+                        if k not in m or (label == "Revenue" and v and not m[k]):      # a zero under one revenue label gives way to a figure under another
+                            m[k] = v
             raw[(t, label)] = (qm, am)
+
+    k = SCALE.get(int(cik))
+    if k:
+        raw = {n: tuple({e: v * k for e, v in m.items()} for m in x) for n, x in raw.items()}
+    b = BOOK.get(str(int(cik)))
+    if b and b.get("w") and b.get("h"):      # the label-based figure is wrong here: use the sheet's own lines, or nothing
+        st = {e: v[0] for e, v in b["h"].items() if v[0] or b.get("k")}
+        lt = {e: v[1] for e, v in b["h"].items()}
+        raw[("bs", "Short-term debt")], raw[("bs", "Long-term debt")] = (st, st), (lt, lt)
 
     def pick_periods(which, anchors, n, min_gap):
         ends = set()
@@ -231,9 +245,11 @@ def profiles(ciks, out_dir):
 
 
 def main():
-    global UA
+    global UA, BOOK, GAPS
     ap = argparse.ArgumentParser()
     ap.add_argument("--email", required=True)
+    ap.add_argument("--debt-book", default=None, help="debt_book.json written by build_data.py")
+    ap.add_argument("--gap-facts", default=None, help="gap_facts.json written by build_data.py")
     ap.add_argument("--companies", default="out/companies.json")
     ap.add_argument("--out", default="out")
     ap.add_argument("--min-score", type=float, default=4)
@@ -241,6 +257,10 @@ def main():
     ap.add_argument("--ciks", default="", help="file with one CIK per line: only these companies, merged into the existing shards and profiles")
     a = ap.parse_args()
     UA = f"DistressMonitor {a.email}"
+    if a.debt_book and os.path.exists(a.debt_book):
+        BOOK = json.load(open(a.debt_book))["co"]
+    if a.gap_facts and os.path.exists(a.gap_facts):
+        GAPS = json.load(open(a.gap_facts))
     comps = json.load(open(a.companies))
     ciks = [c["cik"] for c in comps if (c.get("score") or 0) >= a.min_score]
     only = None

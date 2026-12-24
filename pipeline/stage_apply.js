@@ -13,15 +13,17 @@ window.DMSTAGE = (() => {
     const debt = r.total_debt || 0, cash = r.cash || 0, assets = r.assets || 0, ebitda = r.ebitda_ttm, fcf = r.fcf, ocf = r.ocf, std = r.st_debt || 0, d24 = r.due_24m;
     const reg = REG.has(r.sector), rm = reg ? R_IG : R_HY, sig = (k) => !!r[k], why = [], sic = Number(r.sic) || 0, nm = r.name || '';
     const bdc = !sic && /capital corp|lending|credit (fund|corp|co)|bdc|investment corp|specialty finance|private credit/i.test(nm);
-    const mreit = sic === 6798 && /mortgage|capital|finance|lending|credit/i.test(nm);
-    if ((sic >= 6000 && sic <= 6799 && sic !== 6798) || bdc || mreit) return ['Not assessed', ['financial company: leverage is its business, so these credit tests do not apply']];
+    const mreit = sic === 6798 && /mortgage|capital|finance|lending|credit|arbor realty|ares commercial real|acres commercial|adamas trust|chimera|rithm property|terra property trust|seven hills|nexpoint real estate fin|claros|granite point|franklin bsp realty|ready capital|redwood trust|advanced flower|chicago atlantic|sachem|agnc|annaly|two harbors|orchid island|dynex|ellington|mfa financial|armour residential|invesco mortgage|starwood property|ladder/i.test(nm);
+    if (!sic || (sic >= 6000 && sic <= 6799 && sic !== 6798) || bdc || mreit) return ['Not assessed', ['financial company: leverage is its business, so these credit tests do not apply']];
     { const carry0 = nz(ebitda) && debt > 0 ? ebitda / (debt * rm) : null, cf0 = nz(ocf) ? ocf : 0;
       const healthy = carry0 != null && carry0 >= 2 && cf0 > 0 && (std <= 0 || (cash + cf0) / std >= 1);
-      const hits = [['sig_chapter11', 'Chapter 11'], ['sig_missed_interest', 'missed interest'], ['sig_acceleration', 'acceleration'], ['sig_forbearance', 'forbearance'], ['sig_rsa', 'restructuring agreement']].filter(([k]) => sig(k));
-      if (hits.length && healthy) return ['Watch', [`filings mention ${hits.map((x) => x[1]).join(' and ')}, but earnings cover interest ${carry0.toFixed(1)}x at today's rates and cash covers near-term debt: likely a reference to someone else, check the filing`]]; }
-    if (sig('sig_chapter11') || sig('sig_missed_interest') || sig('sig_acceleration')) return ['Defaulted', [['sig_chapter11', 'Chapter 11 filing'], ['sig_missed_interest', 'missed interest payment'], ['sig_acceleration', 'debt accelerated by lenders']].filter(([k]) => sig(k)).map((x) => x[1])];
-    if (sig('sig_forbearance') || sig('sig_rsa')) return ['Restructuring', [['sig_forbearance', 'forbearance agreement with lenders'], ['sig_rsa', 'restructuring support agreement']].filter(([k]) => sig(k)).map((x) => x[1])];
+      const hits = [['sig_chapter11', 'a bankruptcy'], ['sig_missed_interest', 'missed interest'], ['sig_acceleration', 'a default or early repayment trigger'], ['sig_forbearance', 'a forbearance agreement'], ['sig_rsa', 'a restructuring agreement']].filter(([k]) => sig(k));
+      if (hits.length && healthy) return ['Watch', [`filings mention ${hits.map((x) => x[1]).join(' and ')}, but earnings cover interest ${carry0.toFixed(1)}x at today's rates and cash covers near-term debt: it may concern one loan or one subsidiary, check the filing`]]; }
+    if (sig('sig_chapter11') || sig('sig_missed_interest') || sig('sig_acceleration')) return ['Defaulted', [['sig_chapter11', 'bankruptcy filing (8-K Item 1.03)'], ['sig_missed_interest', 'missed interest payment'], ['sig_acceleration', 'default or early repayment of debt triggered (8-K Item 2.04)']].filter(([k]) => sig(k)).map((x) => x[1])];
+    const prop = (r.sector === 'REITs' || r.sector === 'Real Estate') && sig('sig_forbearance'); if ((sig('sig_forbearance') && !prop) || sig('sig_rsa')) return ['Restructuring', [['sig_forbearance', 'forbearance agreement with lenders'], ['sig_rsa', 'restructuring support agreement']].filter(([k]) => sig(k)).map((x) => x[1])];
+    if (!debt && !assets && !cash && !nz(r.revenue_ttm) && !nz(r.net_income_ttm)) return ['Not assessed', ['no figures in the SEC data this screen reads, usually a foreign company that reports under IFRS']];
     const meaningful = debt >= 25e6 && (!assets || debt >= 0.05 * assets);
+    if (meaningful && !nz(ebitda) && !nz(ocf) && !nz(fcf)) return ['Not assessed', ['debt is on file, but the SEC data has no earnings or cash flow for this company yet']];
     let burn = nz(ocf) && ocf < 0 ? -ocf : 0; const fburn = nz(fcf) && fcf < 0 ? -fcf : 0;
     if (!meaningful) { burn = burn || fburn; const rw = burn ? cash / burn * 12 : null;
       if (rw != null && rw < 12) return ['Funding: critical', [`cash covers about ${Math.round(rw)} months of burn, with no debt capacity to lean on`]];
@@ -42,8 +44,9 @@ window.DMSTAGE = (() => {
     if (carry != null && carry < 1.5) why.push(`EBITDA would cover interest only ${carry.toFixed(2)}x if the debt were refinanced at today's ${pc(rm)}`);
     if (nz(lev) && lev > thr) why.push(`net leverage ${lev.toFixed(1)}x, above the ${thr}x the sector can carry`);
     if (liq24 != null && liq24 < 1 && !canRefi) why.push('debt due within 24 months exceeds cash plus two years of operating cash flow');
-    if (sig('sig_covenant_breach') || sig('sig_covenant_waiver')) why.push('covenant breach or waiver');
+    if (sig('sig_covenant_breach') || sig('sig_covenant_waiver')) why.push('covenant breach or waiver'); if (prop) why.push('forbearance agreement on one or more property loans');
     if (rw != null && rw < 24) why.push(`cash runway about ${Math.round(rw)} months`);
+    if (why.length && (r.assets_jump || 0) >= 1.5 && nz(ebitda) && ebitda > 0 && cf > 0 && !sig('sig_covenant_breach') && !sig('sig_covenant_waiver') && !sig('sig_going_concern')) return ['Watch', [...why, `total assets grew ${Math.round((r.assets_jump - 1) * 100)}% in the last three quarters, so these ratios do not yet hold a full year of the added earnings`]];
     if (why.length >= 2 || (why.length && (sig('sig_covenant_breach') || (carry != null && carry < 1)))) return ['Stressed', why];
     if (liq12 != null && liq12 < 1 && std > 0.1 * debt && canRefi) why.push('large maturity in the next 12 months: needs refinancing, which its earnings should support');
     const z = r.altman_z2, rg = r.rev_growth, om = r.op_margin, omp = r.op_margin_prev;

@@ -272,6 +272,8 @@ def build(c, st, fl, prof, evs, news, today):
         dp = c.get("debt_period")
         dnote = f" (the latest quarter that tags debt, Q{dp[-1]} {dp[:4]})" if dp and dp != c.get("bs_period") else ""
         t.append(f"Cash was {m(cash)} at {e.day} {MON[e.month - 1]} {e.year}" + (f" against total debt of {m(c['total_debt'])}{dnote}" if c.get("total_debt") else "") + ".")
+        if c.get("debt_x"):
+            t.append(f"That leaves out {m(c['debt_x'])} of floor-plan, vehicle, finance-arm or securitisation debt shown separately on the balance sheet.")
     if c.get("due_24m"):
         t.append(f"Debt maturities within 24 months per the latest 10-K schedule: {m(c['due_24m'])}.")
     if c.get("equity") is not None:
@@ -282,6 +284,8 @@ def build(c, st, fl, prof, evs, news, today):
         ic = c["int_coverage"]
         t.append("Trailing-twelve-month interest coverage is negative because of an operating loss." if ic < 0 else
                  f"Trailing-twelve-month interest coverage is {ic:.1f}x" + (", so operating profit over the last four quarters does not cover interest." if ic < 1 else "."))
+        if c.get("int_note") and ic >= 0:
+            t.append({"o": "One quarter of interest is estimated from the other three.", "t": "Two quarters of interest are estimated from the other two.", "c": "Interest here is cash interest paid in the last fiscal year.", "n": "Interest here is net of interest income."}.get(c["int_note"].split(": ")[1][0], ""))
     t += [f"The filing states: “{s}”" for s in first_sentence(S.get("liquidity") or K.get("liquidity"), r"\$[\d,.]+ ?(million|billion)?[^.]{0,160}(availab|undrawn|borrowing capacity|remaining capacity|liquidity)|(availab|undrawn|borrowing capacity|total liquidity)[^.]{0,160}\$[\d,.]+", 1)]
     b["Liquidity and Debt Position"] = " ".join(t) or "Not enough balance-sheet data in XBRL; see the filing."
 

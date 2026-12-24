@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>US Distress Monitor</title>
-<meta name="claude:search" content="A daily screen of US-listed companies for credit distress, built from SEC filings, financial statements and news headlines. Browse a front page of the latest red-flag filings, filter a screener by tier, sector and debt, and open company files with statements, charts and key passages and tables from the latest 10-Q and 10-K. Styled like an editorial newspaper with serif headlines and a brick-red accent; a distressed-debt tracker or credit watchlist.">
+<meta name="claude:search" content="A daily screen of US-listed companies for credit distress, built from SEC filings, financial statements and news headlines. Browse a front page of the latest red-flag filings, filter a screener by tier, sector and debt, open company files with statements and charts, and see the 2027 to 2029 debt wall across listed companies and private credit funds. White pages, serif headlines, numbered exhibits; a distressed-debt tracker or credit watchlist.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
 <style>
@@ -573,6 +573,70 @@ body{background:light-dark(#ffffff,#0f1722)}
 .dm .dm-shead .ex-title{font-size:19px!important}
 .mb-scope{position:sticky;top:0;z-index:5;background:var(--dm-paper);padding:12px 0;margin:-12px 0 22px;border-bottom:1px solid var(--dm-rule);align-items:center}
 .mb-scope-l{font-size:13px;font-weight:600;color:var(--dm-accent);margin-right:4px}
+/* debt wall */
+.dm{--wl-1:var(--dm-red);--wl-1b:light-dark(#e3a19b,#8f4a45);--wl-2:light-dark(#7b899c,#8494a7);--wl-3:light-dark(#c5cedb,#3f5168)}
+.wl-jump{display:flex;flex-wrap:wrap;gap:2px 24px;position:sticky;top:0;z-index:6;background:var(--dm-paper);padding:10px 0;margin:0 0 30px;border-bottom:1px solid var(--dm-rule)}
+.wl-jump button{all:unset;cursor:pointer;font-size:14px;font-weight:600;color:var(--dm-accent);padding:6px 0}
+.wl-jump button:hover{text-decoration:underline}
+.wl-part{font-family:var(--dm-serif);font-weight:600;font-size:25px;line-height:1.2;margin:52px 0 20px;color:var(--dm-ink);scroll-margin-top:64px}
+.wl-part:first-child{margin-top:0}
+.wl-ex{border-top:1px solid var(--dm-ink);padding-top:12px;margin:0 0 42px;min-width:0;position:relative}
+.wl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
+.wl-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wl-grid>div{min-width:0;position:relative}
+@media(max-width:900px){.wl-grid,.wl-grid.three{grid-template-columns:minmax(0,1fr)}}
+.wl-h4{font-family:var(--dm-sans);font-size:14.5px;font-weight:600;line-height:1.35;margin:0 0 4px;color:var(--dm-ink)}
+.wl-h4+.dm-sub{margin-bottom:14px}
+.wl-lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--dm-muted);margin:0 0 14px}
+.wl-lg i,.wl-key{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.c1{background:var(--wl-1)}.c1b{background:var(--wl-1b)}.c2{background:var(--wl-2)}.c3{background:var(--wl-3)}.c4{background:var(--dm-accent)}
+.wl-bar{display:grid;grid-template-columns:46px minmax(0,1fr) 64px;gap:12px;align-items:center;margin:0 0 12px;font-size:14px;font-variant-numeric:tabular-nums}
+.wl-bar.wide{grid-template-columns:minmax(120px,200px) minmax(0,1fr) 64px 92px}
+.wl-bar .t{display:flex;gap:2px;height:22px;min-width:0}
+.wl-bar .t i{display:block;height:100%;min-width:2px;flex:none}
+.wl-bar .t i:last-child{border-radius:0 4px 4px 0}
+.wl-bar .v{text-align:right;font-weight:600}
+.wl-bar .w{text-align:right;color:var(--dm-muted)}
+@media(max-width:640px){.wl-bar.wide{grid-template-columns:minmax(0,1fr) 58px;gap:4px 10px;margin-bottom:16px}.wl-bar.wide .t{grid-column:1/-1;order:3}.wl-bar.wide .w{display:none}}
+.wl-cols{display:flex;align-items:flex-end;gap:4px;height:150px;border-bottom:1px solid var(--dm-rule)}
+.wl-cols>div{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.wl-cols i{display:block;width:min(24px,72%);min-height:1px;border-radius:4px 4px 0 0;background:var(--wl-2)}
+.wl-cols .hi i{background:var(--wl-1)}
+.wl-cols b{font-size:12.5px;font-weight:500;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.wl-x{display:flex;gap:4px;font-size:12.5px;color:var(--dm-muted);margin-top:6px}
+.wl-x span{flex:1 1 0;min-width:0;text-align:center}
+.wl-rate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:4px 0 20px;font-size:15px}
+.wl-rate input{flex:1 1 220px;max-width:420px;height:32px;accent-color:var(--dm-accent)}
+.wl-rate output{font-family:var(--dm-serif);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;min-width:3.4em}
+.wl-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 24px;border-top:1px solid var(--dm-rule);border-bottom:1px solid var(--dm-rule)}
+.wl-tiles>div{padding:14px 18px 14px 0}.wl-tiles>div+div{border-left:1px solid var(--dm-rule);padding-left:18px}
+.wl-tiles b{display:block;font-family:var(--dm-serif);font-size:28px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.wl-tiles span{display:block;font-size:14px;line-height:1.45;margin-top:6px;color:var(--dm-ink)}
+@media(max-width:760px){.wl-tiles{grid-template-columns:minmax(0,1fr)}.wl-tiles>div+div{border-left:0;border-top:1px solid var(--dm-rule);padding-left:0}}
+.wl-p{font-size:15px;line-height:1.6;max-width:78ch;margin:0 0 12px}
+.dm .wl-t th{cursor:default;font-size:12.5px;white-space:normal;vertical-align:bottom;line-height:1.3;z-index:1;position:static}
+.wl-t th button{all:unset;cursor:pointer;color:var(--dm-muted)}
+.wl-t th button:hover{color:var(--dm-ink);text-decoration:underline}
+.wl-t th[aria-sort] button{color:var(--dm-ink);font-weight:600}
+.wl-t th[aria-sort=descending] button::after{content:" \2193"}.wl-t th[aria-sort=ascending] button::after{content:" \2191"}
+.wl-t th button:focus-visible,.wl-jump button:focus-visible{outline:2px solid var(--dm-accent);outline-offset:2px}
+.dm .wl-t td{font-size:14px;line-height:1.4}
+.dm .wl-t td:nth-child(2){font-weight:400}.dm .wl-t td:first-child{font-weight:600;min-width:10em}
+.wl-t.plain tbody tr{cursor:default}.wl-t.plain tbody tr:hover{background:none}
+.wl-t .nw{white-space:nowrap}.wl-t .nw .s{white-space:nowrap}
+.wl-t td.num .s{white-space:nowrap}
+.wl-t .r{color:var(--dm-red);font-weight:600}
+.wl-t .s{display:block;font-weight:400;font-size:12.5px;color:var(--dm-muted)}
+.wl-t td.txt{min-width:16em;max-width:34em}
+.wl-t a,.wl-ex a{color:var(--dm-accent)}
+.wl-foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px;font-size:13px;color:var(--dm-muted)}
+.wl-cases{columns:2;column-gap:40px;list-style:none;padding:0;margin:10px 0 0;font-size:14px;line-height:1.7}
+@media(max-width:760px){.wl-cases{columns:1}}
+.wl-cases span{color:var(--dm-muted)}
+.wl-ex details{margin-top:18px}.dm .wl-ex details summary{cursor:pointer;color:var(--dm-accent);font-family:var(--dm-sans);font-style:normal;font-weight:600;font-size:14px}
+.wl-tip{position:absolute;pointer-events:none;z-index:8;background:var(--cds-surface-popover);color:var(--dm-ink);border:1px solid var(--dm-rule);box-shadow:var(--cds-shadow-popover);padding:7px 10px;font-size:13px;line-height:1.45;max-width:280px}
+.wl-yes{color:var(--dm-green);font-weight:600}.wl-part-y{color:var(--dm-amber);font-weight:600}.wl-no{color:var(--dm-red);font-weight:600}
+    .wl-t td.nw .s { white-space: normal; }
 </style>
 </head>
 <body>
@@ -588,6 +652,7 @@ body{background:light-dark(#ffffff,#0f1722)}
       <button class="dm-tab" role="tab" data-tab="company" aria-selected="false"><b>3</b>Company diagnostic</button>
       <button class="dm-tab" role="tab" data-tab="pov" aria-selected="false"><b>4</b>Point of View</button>
       <span class="mb-navsep" aria-hidden="true"></span>
+      <button class="dm-tab" role="tab" data-tab="wall" aria-selected="false">Debt wall</button>
       <button class="dm-tab" role="tab" data-tab="industries" aria-selected="false">Sector view</button>
       <button class="dm-tab" role="tab" data-tab="status" aria-selected="false">Update status</button>
     </nav>
@@ -633,12 +698,12 @@ body{background:light-dark(#ffffff,#0f1722)}
       <li><b>Narrow the field on the screen.</b> Filter by stage, sector, debt size or text search. The table ranks the worst first and the Why column gives the reason for each company in one line. Sort by any column.</li>
       <li><b>Open a company.</b> Click any row for the diagnostic: key figures from the latest 10-Q or 10-K, a decision tree of the tests the company passes and fails, three years of financials, debt maturities, filings and 180 days of news.</li>
       <li><b>Read the Point of View.</b> A one-page consulting-style view of the company: the governing thought, ten rated issues from top line to going concern, and the capital structure and liquidity section with the debt stack, maturity wall and sources and uses of cash.</li>
-      <li><b>Step back to the sector view.</b> See where distress is concentrating and how much debt sits behind it, sector by sector.</li>
+      <li><b>Step back.</b> The debt wall adds up what falls due from 2027 to 2029 at listed companies and in private credit funds, and what refinancing it would cost. The sector view shows where distress is concentrating.</li>
     </ol>
 
     <h3 class="hm-h2">What each stage means</h3>
     <div class="hm-stagekey">
-      <div class="k-red"><b>Defaulted</b><span>Chapter 11, a missed interest payment or debt accelerated by lenders.</span></div>
+      <div class="k-red"><b>Defaulted</b><span>A bankruptcy filing, a missed interest payment, or a default that lets lenders demand repayment.</span></div>
       <div class="k-red"><b>Restructuring</b><span>A forbearance deal or restructuring support agreement is in place.</span></div>
       <div class="k-red"><b>Distressed</b><span>Cannot meet debt due within a year and is too weak to refinance it, burns cash with negative EBITDA, has under 12 months of cash, or cannot cover interest at today's rates.</span></div>
       <div class="k-amb"><b>Stressed</b><span>Two or more warning signs: thin interest cover at today's rates, high leverage, a maturity wall it cannot fund, a covenant breach or under 24 months of cash.</span></div>
@@ -650,7 +715,7 @@ body{background:light-dark(#ffffff,#0f1722)}
 
     <div class="hm-foot">
       <div><h3 class="hm-h2">Where the data comes from</h3>
-        <p>Financial statements and filings come from SEC EDGAR (XBRL company facts, 10-K, 10-Q and 8-K filings). News comes from Google News. Market rates are the 10-year Treasury and the ICE BofA US High Yield spread as of December 2026. Figures are computed by code, not typed by hand.</p></div>
+        <p>Financial statements and filings come from SEC EDGAR (XBRL company facts, 10-K, 10-Q and 8-K filings). Private credit loans on the debt wall come from the quarterly filings of lending funds. News comes from Google News. Market rates are the 10-year Treasury and the ICE BofA US High Yield spread as of December 2026. Figures are computed by code, not typed by hand.</p></div>
       <div><h3 class="hm-h2">Read it with care</h3>
         <p>The tracker reads filings automatically, so it can misread one: a filing that mentions another company's bankruptcy, or a debt table that does not add up. Each company page links to the source filing, so check it before you rely on a number. Nothing here is investment advice.</p></div>
     </div>
@@ -721,7 +786,7 @@ body{background:light-dark(#ffffff,#0f1722)}
     <details class="dm-method"><summary>How the stages are set</summary>
       <p>Each company is tested against today's market, not a historical score. The refinancing rate is the 10-year Treasury (about 5.0%) plus the high-yield spread (about 3.6%), so 8.6%; regulated utilities and REITs use investment-grade pricing, about 6.2%.</p>
       <ul>
-        <li><b>Defaulted</b>: Chapter 11, missed interest or accelerated debt. <b>Restructuring</b>: forbearance or a restructuring support agreement. Both need the company's own numbers to agree; a healthy company whose filing merely mentions the word is held at Watch.</li>
+        <li><b>Defaulted</b>: a bankruptcy filing, a missed interest payment, or a default or early repayment trigger reported in an 8-K. <b>Restructuring</b>: a forbearance or restructuring support agreement with lenders. Both need the company's own numbers to agree; a company whose earnings cover its interest comfortably is held at Watch.</li>
         <li><b>Distressed</b>: cannot pay what is due within a year and earnings are too weak to refinance it; negative EBITDA while burning cash; under 12 months of cash; EBITDA below 0.75x interest at today's rate with negative free cash flow; or going-concern doubt with weak cash flow.</li>
         <li><b>Stressed</b>: two or more of: EBITDA below 1.5x interest at today's rate, net leverage above 6x (8x regulated), 24-month maturities beyond cash and cash flow, a covenant breach or waiver, under 24 months of cash. One is enough if it is a covenant breach or cover below 1x.</li>
         <li><b>Funding: critical / tight</b>: little or no debt, so the question is cash: under 12 or 24 months of runway.</li>
@@ -916,6 +981,13 @@ body{background:light-dark(#ffffff,#0f1722)}
     <p class="us-note">A company is complete when all three parts are present and its statements reach the quarter of its latest 10-Q or 10-K. "Debt stack" means the debt note was read instrument by instrument, as for New Fortress Energy; "Summary" means the section is built from the balance sheet and the filing's own liquidity text because the debt table could not be reconciled to reported debt.</p>
   </section>
 
+  <section class="dm-section" id="wall" hidden>
+    <div class="mb-gt"><p class="lbl">Debt wall, 2027 to 2029</p><h2 id="wl-h">Loading the debt wall…</h2><p class="as" id="wl-as"></p></div>
+    <div class="mb-kl" id="wl-kl"></div>
+    <nav class="wl-jump" id="wl-jump" aria-label="On this page" hidden></nav>
+    <div id="wl-body"></div>
+  </section>
+
   <section class="dm-section" id="industries" hidden>
     <div class="mb-gt" data-draw="ind-gt" data-source="sectors"></div>
     <div class="dm-card" id="ind-chartcard"><h3>Share of companies flagged, by sector</h3></div>
@@ -947,8 +1019,8 @@ body{background:light-dark(#ffffff,#0f1722)}
   <details style="margin-top: 36px; border-top: 1px solid var(--dm-rule); padding-top: 16px" id="method">
     <summary>How the score works</summary>
     <p class="dm-muted">Financial ratios: Altman Z'' (book-value version) below 1.1 = 3, grey zone 1.1–2.6 = 1; operating profit below interest = 2 (cover 1–1.5x = 1); net leverage above 6x = 1; under 12 months of cash at the current free-cash-flow burn = 2; revenue down over 10% YoY = 1; operating margin down over 5 points = 1. Negative equity = 1, current ratio below 1 = 1, debt due within 24 months above cash = 2 and cash cycle worse by over 20 days = 1 count only when debt service looks weak (interest cover under 2x, net leverage over 5x, or negative free cash flow). Companies with interest cover of 3x+ and positive free cash flow get at most 2 ratio points, because buybacks and regulated balance sheets otherwise trip the ratios.</p>
-    <p class="dm-muted">Filings (EDGAR full-text search): bankruptcy 8-K = 6; restructuring support agreement = 4; skipped interest payment = 4; forbearance = 3; debt acceleration = 3; covenant breach = 3; going-concern doubt = 2; late filing = 2; covenant waiver or amendment in an 8-K = 1; credit rating downgrade in an 8-K = 2; Item 3.01 listing notice = 1. News (Google News, 30 days): a rating-action headline = 2; three or more negative headlines = 1. Tiers: Severe 7+, High 4–6, Watch 2–3.</p>
-    <p class="dm-muted">Financials come from SEC XBRL data, so a company that tags its numbers unusually can show missing or partial figures. Text search can match boilerplate, and news can mix up companies with common names. Banks, insurers, SPACs and investment holding companies are excluded. Treat a flag as a lead to research, and check the Points of View against the filings before acting.</p>
+    <p class="dm-muted">Filings: EDGAR’s full-text search finds the words, then each filing is opened and the flag is kept only if it is about the company itself (not a tenant, a customer or a standard clause). Points: bankruptcy 8-K = 6; restructuring support agreement = 4; skipped interest payment = 4; forbearance = 3; debt acceleration = 3; covenant breach = 3; going-concern doubt = 2; late filing = 2; covenant waiver or amendment in an 8-K = 1; credit rating downgrade in an 8-K = 2; Item 3.01 listing notice = 1. News (Google News, 30 days): a rating-action headline = 2; three or more negative headlines = 1. Tiers: Severe 7+, High 4–6, Watch 2–3.</p>
+    <p class="dm-muted">Financials come from SEC XBRL data, so a company that tags its numbers unusually can show missing or partial figures. Debt is checked every day against the lines of each company’s own balance sheet, and the balance sheet wins where the two differ. Floor plans, rental fleets and a manufacturer’s finance arm are left out of debt where the balance sheet shows them separately. Interest missing from the data is estimated from the other quarters or taken from cash interest paid. Text search can match boilerplate, and news can mix up companies with common names. Banks, insurers, SPACs and investment holding companies are excluded; mortgage REITs, investment funds and companies with no figures in the SEC data (mostly foreign companies that report under IFRS) are listed as not assessed. Treat a flag as a lead to research, and check the Points of View against the filings before acting.</p>
   </details>
 </div>
 
@@ -969,15 +1041,17 @@ window.DMSTAGE = (() => {
     const debt = r.total_debt || 0, cash = r.cash || 0, assets = r.assets || 0, ebitda = r.ebitda_ttm, fcf = r.fcf, ocf = r.ocf, std = r.st_debt || 0, d24 = r.due_24m;
     const reg = REG.has(r.sector), rm = reg ? R_IG : R_HY, sig = (k) => !!r[k], why = [], sic = Number(r.sic) || 0, nm = r.name || '';
     const bdc = !sic && /capital corp|lending|credit (fund|corp|co)|bdc|investment corp|specialty finance|private credit/i.test(nm);
-    const mreit = sic === 6798 && /mortgage|capital|finance|lending|credit/i.test(nm);
-    if ((sic >= 6000 && sic <= 6799 && sic !== 6798) || bdc || mreit) return ['Not assessed', ['financial company: leverage is its business, so these credit tests do not apply']];
+    const mreit = sic === 6798 && /mortgage|capital|finance|lending|credit|arbor realty|ares commercial real|acres commercial|adamas trust|chimera|rithm property|terra property trust|seven hills|nexpoint real estate fin|claros|granite point|franklin bsp realty|ready capital|redwood trust|advanced flower|chicago atlantic|sachem|agnc|annaly|two harbors|orchid island|dynex|ellington|mfa financial|armour residential|invesco mortgage|starwood property|ladder/i.test(nm);
+    if (!sic || (sic >= 6000 && sic <= 6799 && sic !== 6798) || bdc || mreit) return ['Not assessed', ['financial company: leverage is its business, so these credit tests do not apply']];
     { const carry0 = nz(ebitda) && debt > 0 ? ebitda / (debt * rm) : null, cf0 = nz(ocf) ? ocf : 0;
       const healthy = carry0 != null && carry0 >= 2 && cf0 > 0 && (std <= 0 || (cash + cf0) / std >= 1);
       const hits = [['sig_chapter11', 'Chapter 11'], ['sig_missed_interest', 'missed interest'], ['sig_acceleration', 'acceleration'], ['sig_forbearance', 'forbearance'], ['sig_rsa', 'restructuring agreement']].filter(([k]) => sig(k));
-      if (hits.length && healthy) return ['Watch', [`filings mention ${hits.map((x) => x[1]).join(' and ')}, but earnings cover interest ${carry0.toFixed(1)}x at today's rates and cash covers near-term debt: likely a reference to someone else, check the filing`]]; }
-    if (sig('sig_chapter11') || sig('sig_missed_interest') || sig('sig_acceleration')) return ['Defaulted', [['sig_chapter11', 'Chapter 11 filing'], ['sig_missed_interest', 'missed interest payment'], ['sig_acceleration', 'debt accelerated by lenders']].filter(([k]) => sig(k)).map((x) => x[1])];
-    if (sig('sig_forbearance') || sig('sig_rsa')) return ['Restructuring', [['sig_forbearance', 'forbearance agreement with lenders'], ['sig_rsa', 'restructuring support agreement']].filter(([k]) => sig(k)).map((x) => x[1])];
+      if (hits.length && healthy) return ['Watch', [`filings mention ${hits.map((x) => x[1]).join(' and ')}, but earnings cover interest ${carry0.toFixed(1)}x at today's rates and cash covers near-term debt: it may concern one loan or one subsidiary, check the filing`]]; }
+    if (sig('sig_chapter11') || sig('sig_missed_interest') || sig('sig_acceleration')) return ['Defaulted', [['sig_chapter11', 'bankruptcy filing (8-K Item 1.03)'], ['sig_missed_interest', 'missed interest payment'], ['sig_acceleration', 'default or early repayment of debt triggered (8-K Item 2.04)']].filter(([k]) => sig(k)).map((x) => x[1])];
+    const prop = (r.sector === 'REITs' || r.sector === 'Real Estate') && sig('sig_forbearance'); if ((sig('sig_forbearance') && !prop) || sig('sig_rsa')) return ['Restructuring', [['sig_forbearance', 'forbearance agreement with lenders'], ['sig_rsa', 'restructuring support agreement']].filter(([k]) => sig(k)).map((x) => x[1])];
+    if (!debt && !assets && !cash && !nz(r.revenue_ttm) && !nz(r.net_income_ttm)) return ['Not assessed', ['no figures in the SEC data this screen reads, usually a foreign company that reports under IFRS']];
     const meaningful = debt >= 25e6 && (!assets || debt >= 0.05 * assets);
+    if (meaningful && !nz(ebitda) && !nz(ocf) && !nz(fcf)) return ['Not assessed', ['debt is on file, but the SEC data has no earnings or cash flow for this company yet']];
     let burn = nz(ocf) && ocf < 0 ? -ocf : 0; const fburn = nz(fcf) && fcf < 0 ? -fcf : 0;
     if (!meaningful) { burn = burn || fburn; const rw = burn ? cash / burn * 12 : null;
       if (rw != null && rw < 12) return ['Funding: critical', [`cash covers about ${Math.round(rw)} months of burn, with no debt capacity to lean on`]];
@@ -998,8 +1072,9 @@ window.DMSTAGE = (() => {
     if (carry != null && carry < 1.5) why.push(`EBITDA would cover interest only ${carry.toFixed(2)}x if the debt were refinanced at today's ${pc(rm)}`);
     if (nz(lev) && lev > thr) why.push(`net leverage ${lev.toFixed(1)}x, above the ${thr}x the sector can carry`);
     if (liq24 != null && liq24 < 1 && !canRefi) why.push('debt due within 24 months exceeds cash plus two years of operating cash flow');
-    if (sig('sig_covenant_breach') || sig('sig_covenant_waiver')) why.push('covenant breach or waiver');
+    if (sig('sig_covenant_breach') || sig('sig_covenant_waiver')) why.push('covenant breach or waiver'); if (prop) why.push('forbearance agreement on one or more property loans');
     if (rw != null && rw < 24) why.push(`cash runway about ${Math.round(rw)} months`);
+    if (why.length && (r.assets_jump || 0) >= 1.5 && nz(ebitda) && ebitda > 0 && cf > 0 && !sig('sig_covenant_breach') && !sig('sig_covenant_waiver') && !sig('sig_going_concern')) return ['Watch', [...why, `total assets grew ${Math.round((r.assets_jump - 1) * 100)}% in the last three quarters, so these ratios do not yet hold a full year of the added earnings`]];
     if (why.length >= 2 || (why.length && (sig('sig_covenant_breach') || (carry != null && carry < 1)))) return ['Stressed', why];
     if (liq12 != null && liq12 < 1 && std > 0.1 * debt && canRefi) why.push('large maturity in the next 12 months: needs refinancing, which its earnings should support');
     const z = r.altman_z2, rg = r.rev_growth, om = r.op_margin, omp = r.op_margin_prev;
@@ -1129,12 +1204,12 @@ window.DMSECT = (store) => { const c = store.companies, s = store.sectors; if (!
   document.querySelectorAll('.dm-tab').forEach((b) => b.addEventListener('click', () => { S.showTab(b.dataset.tab); if (b.dataset.tab === 'company') S.loadNote(); }));
   document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => S.showTab(b.dataset.goto)));
   S.SIG = { chapter11: 'files an 8-K under the bankruptcy item (1.03)', rsa: 'discloses a restructuring support agreement', missed_interest: 'discloses a skipped interest payment',
-    acceleration: 'reports a debt acceleration event', forbearance: 'enters a forbearance agreement', covenant_breach: 'discloses a covenant breach',
+    acceleration: 'reports a default or early repayment trigger', forbearance: 'enters a forbearance agreement', covenant_breach: 'discloses a covenant breach',
     going_concern: 'flags going-concern doubt', rating_filing: 'discloses a credit rating downgrade', covenant_waiver: 'amends or waives a covenant',
     late_filing: 'misses a filing deadline' };
   S.PRIORITY = ['chapter11', 'rsa', 'missed_interest', 'acceleration', 'forbearance', 'covenant_breach', 'going_concern', 'rating_filing', 'late_filing', 'covenant_waiver'];
   S.span = (text, field, cik, tag) => { const e = document.createElement(tag || 'b'); e.textContent = text; e.dataset.source = 'companies'; e.dataset.field = field; e.dataset.where = 'cik=' + cik; return e; };
-  const h = (location.hash || '').slice(1); if (['home','overview','screener','company','industries','filings','pov','status'].includes(h)) S.showTab(h);
+  const h = (location.hash || '').slice(1); if (['home','overview','screener','company','industries','filings','pov','status','wall'].includes(h)) S.showTab(h);
   window.addEventListener('beforeprint', () => document.querySelectorAll('.dm-section').forEach((s) => { s.hidden = false; }));
 
   // tooltip helper
@@ -1546,6 +1621,11 @@ dash.calc('recent_flags', {
   dash.draw('ch-mat', (el) => { const r = forCo('maturities'); if (r.st !== 'ok') { S.placeholder(el, r.st); return; }
     const order = ['Next 12m', 'Year 2', 'Year 3', 'Year 4', 'Year 5', 'After 5y'];
     const rows = order.map((b) => { const m = r.rows.find((x) => x.bucket === b); return m ? { _x: b, amount: m.amount, fy: m.fy } : null; }).filter(Boolean);
+    if (!rows.length && r.c && S.wallRow) { S.placeholder(el, 'ok', 'Loading the repayment schedule…'); const cik = r.c.cik;
+      S.wallRow(cik).then((w) => { if (!S.co() || S.co().cik !== cik) return; if (!w) { chart(el, [], {}); return; }
+        const debt = (+r.c.total_debt || 0) / 1e6, gap = debt - (w[1] + w[2] + w[3] + w[4] + w[5] + w[6]), bars = [['2026', w[1]], ['2027', w[2]], ['2028', w[3]], ['2029', w[4]], ['2030', w[5]], ['Later', w[6]]]; if (gap > 0.07 * debt) bars.push(['Not dated', gap]);
+        chart(el, bars.map(([x, v]) => ({ _x: x, amount: v * 1e6 })), { label: 'Debt principal due by calendar year', bars: [{ f: 'amount', n: 'Principal due', c: 'var(--dm-amber)' }], yFmt: F.usd });
+        const p = document.createElement('p'); p.className = 'dm-sub'; p.style.marginTop = '6px'; p.textContent = `Cash on hand ${F.usd(r.c.cash)} · calendar years, from the company's repayment schedule as of ${F.date(w[7])}, so later refinancings are not reflected${gap > 0.07 * debt ? '. “Not dated” is debt on the balance sheet that the schedule does not place in a year' : ''}`; el.appendChild(p); }).catch(() => S.placeholder(el, 'ok', 'No repayment schedule on file for this company.')); return; }
     chart(el, rows, { label: 'Debt maturity schedule by year', bars: [{ f: 'amount', n: 'Principal due', c: 'var(--dm-amber)' }], yFmt: F.usd });
     if (rows.length && r.c.cash != null) { const p = document.createElement('p'); p.className = 'dm-sub'; p.style.marginTop = '6px';
       p.textContent = `Cash on hand ${F.usd(r.c.cash)} · schedule from the FY${rows[0].fy} 10-K, so later refinancings are not reflected`; el.appendChild(p); }
@@ -1927,6 +2007,9 @@ dash.calc('recent_flags', {
     { const ic = c.int_coverage != null ? c.int_coverage : (c.op_income_ttm != null && c.interest_ttm ? c.op_income_ttm / c.interest_ttm : null); fig('Interest cover', ic == null ? '—' : ic < 0 ? 'Negative' : F.x(ic), ic != null && ic < 1); }
     fig('Current ratio', c.current_ratio == null ? '—' : c.current_ratio.toFixed(2) + 'x', c.current_ratio != null && c.current_ratio < 1);
     el.appendChild(figs);
+    { const nt = []; if (c.debt_x) nt.push(`Total debt leaves out ${F.usd(c.debt_x)} of floor-plan, vehicle, finance-arm or securitisation debt that the balance sheet shows separately.`);
+      const im = { o: 'One of the four quarters of interest is estimated.', t: 'Two of the four quarters of interest are estimated.', c: 'Interest is the cash interest paid in the last fiscal year.', n: 'Interest is net of interest income.' }[(c.int_note || '').split(': ').pop()[0]]; if (im && c.int_coverage != null) nt.push(im);
+      if (nt.length) el.appendChild(mk('p', 'pv-meta', nt.join(' '))); }
     S.capSection && S.capSection(el, c, p);
     const rows = Array.isArray(p.bullets) && p.bullets.length ? p.bullets
       : [['Why it is stressed', p.why], ['Likely path', p.path], ['Where value breaks', p.fulcrum], ['What to watch', p.watch]].filter((r) => r[1]);
@@ -2040,7 +2123,7 @@ dash.calc('recent_flags', {
 (() => {
   const S = window.DM;
   const base = S.showTab; S.showTab = (t) => { base(t); requestAnimationFrame(() => window.dash.redrawAll()); };
-  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['home','overview','screener','company','industries','filings','pov','status'].includes(h)) base(h); });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['home','overview','screener','company','industries','filings','pov','status','wall'].includes(h)) base(h); });
   // notes via db (private per person)
   let db = null, uid = null;
   const loadNotes = async () => {
@@ -2466,7 +2549,7 @@ dash.calc('recent_flags', {
   const daysAgo = (d, ref) => (new Date(String(ref).slice(0, 10)) - new Date(String(d).slice(0, 10))) / 864e5;
   const SRC = {
     co: 'SEC EDGAR XBRL financial data from the latest 10-Q or 10-K; US Distress Monitor scoring. Debt is short- plus long-term borrowings, excluding leases.',
-    ev: 'SEC EDGAR full-text search of 8-K, 10-Q and 10-K filings for distress language.',
+    ev: 'SEC EDGAR full-text search of 8-K, 10-Q and 10-K filings, each opened to confirm that the flag is about the company itself.',
     news: 'Google News headlines for the company over the last 30, 90 or 180 days; negative tagged by keyword.',
     sec: 'SEC EDGAR XBRL data, grouped by SIC code into sectors; US Distress Monitor scoring.',
     pov: 'Points of View drafted from the latest 10-Q and 10-K; opinion, not data.'
@@ -2490,7 +2573,7 @@ dash.calc('recent_flags', {
       const b = el('button', null, 'See ' + ex.label); b.type = 'button'; b.addEventListener('click', () => document.getElementById(ex.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })); dv.appendChild(b); box.appendChild(dv); };
     const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
     kl(F.int(d.sev.length), true, `<b>Distressed, restructuring or defaulted companies hold ${esc(F.usd(d.sevDebt))} of debt.</b> ${d.sevCover != null && d.sevCover < 0 ? 'The median one makes an operating loss, so it cannot pay interest from operations.' : 'Their median earnings cover interest only ' + esc(F.x(d.sevCover)) + '.'}`, { id: 'biggest', label: exLabel('biggest') });
-    kl(d.tot ? pct(d.top3 / d.tot) : '—', false, `<b>Three sectors hold most of the stressed debt:</b> ${esc(d.sec.slice(0, 3).map((r) => r.sector).join(', '))}.`, { id: 'ov-sectors', label: exLabel('ov-sectors') });
+    kl(d.tot ? pct(d.top3 / d.tot) : '—', false, `<b>Three sectors hold ${d.top3 > .5 * d.tot ? 'most' : 'the largest shares'} of the stressed debt:</b> ${esc(d.sec.slice(0, 3).map((r) => r.sector).join(', '))}.`, { id: 'ov-sectors', label: exLabel('ov-sectors') });
     kl(F.int(d.wk.length), d.wk.length > 0, `<b>Red-flag filings in the last 7 days</b>, with ${F.int(d.bk.length)} bankruptcy 8-K${d.bk.length === 1 ? '' : 's'} in the last 90 days.`, { id: 'feed', label: exLabel('feed') }); });
 
   // ---- Screen ----
@@ -2668,6 +2751,236 @@ dash.calc('recent_flags', {
   $('us-more').addEventListener('click', () => { shown += 300; draw(); });
   const prev = S.showTab; S.showTab = (t) => { prev(t); if (t === 'status') { runInfo(); if (!loaded) load(); else build(); } };
   if ((location.hash || '') === '#status') { runInfo(); load(); }
+})();
+
+// ---------- debt wall ----------
+// Listed companies: wall_listed.json (each company's own repayment schedule) joined to companies.json (cash, earnings, stage), so it moves with the daily refresh.
+// Private credit: wall_private.json (every loan in the lending funds' 10-Q or 10-K). Defaults, deals and AI borrowing: wall_events.json.
+(() => {
+  const S = window.DM, F = S.fmt, $ = (id) => document.getElementById(id), body = $('wl-body'); if (!body) return;
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const SEC = 'https://www.sec.gov/Archives/edgar/data/', M = 1e6, Y = [2027, 2028, 2029];
+  const REG = new Set(['Utilities & Power', 'REITs', 'Real Estate']), GN = { weak: 'Weak', mid: 'Middle', strong: 'Strong' }, GC = { weak: 'c1', mid: 'c2', strong: 'c3' }, R = DMSTAGE.rates;
+  const sum = (a, f) => a.reduce((s, x) => s + (f(x) || 0), 0);
+  const pc = (v, d) => v == null || isNaN(v) ? '—' : (v * 100).toFixed(d == null ? (Math.abs(v) < 0.1 ? 1 : 0) : d) + '%';
+  const day = (iso) => { const d = new Date(iso + 'T00:00:00Z'); return isNaN(d) ? '—' : d3.utcFormat('%-d %b %Y')(d); };
+  const my = (ym) => { const d = new Date(ym + '-15T00:00:00Z'); return isNaN(d) ? '—' : d3.utcFormat('%b %Y')(d); };
+  const link = (url, t) => { const a = el('a', null, t); if (/^https:\/\/www\.sec\.gov\//.test(url) || /^https:\/\//.test(url)) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; } return a; };
+  let L = null, P = null, E = null, rows = [], rate = R.R_HY, state = 0, exN = 0;
+
+  // ----- data -----
+  const get = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
+  let lp = null, idx = null; const listed = () => lp || (lp = get('wall_listed.json').then((j) => { L = j; idx = new Map(j.rows.map((r) => [r[0], r])); return j; }));
+  S.wallRow = (cik) => listed().then(() => idx.get(Number(cik)) || null);
+  // our own credit split, not an agency rating: debt against EBITDA, and operating cash flow against debt
+  const grade = (c, d) => { if (c.tier === 'Defaulted' || c.tier === 'Restructuring') return 'weak';
+    const e = c.ebitda_ttm, o = c.ocf, reg = REG.has(c.sector), burn = c.fcf != null && c.fcf < 0 && !reg;
+    const a = e == null || !d ? null : e <= 0 || d / e > (reg ? 9 : 6.5) ? -1 : d / e <= (reg ? 6.5 : 3.5) ? 1 : 0;
+    const b = o == null || !d ? null : o / d < (reg ? 0.06 : 0.08) ? -1 : o / d >= (reg ? 0.11 : 0.25) ? 1 : 0;
+    const v = [a, b].filter((x) => x != null); if (!v.length) return 'mid'; if (v.length === 1) return ['weak', 'mid', 'strong'][v[0] + 1];
+    if (a === -1 && b === -1) return 'weak'; if (v.includes(-1)) return burn || (a === -1 && b === 0 && c.tier === 'Distressed') ? 'weak' : 'mid';
+    return a + b >= 1 ? (burn && a + b === 1 ? 'mid' : 'strong') : 'mid'; };
+  function join() { const d = dash.data('companies'); if (d.status !== 'ok' || !L) return false;
+    const by = new Map(d.data.map((x) => [Number(x.cik), x]));
+    rows = L.rows.map((r) => { const c = by.get(r[0]); if (!c) return null; const debt = +c.total_debt || 0, due = [r[2] * M, r[3] * M, r[4] * M], w = due[0] + due[1] + due[2];
+      const f = c.fcf != null ? c.fcf : c.ocf; return { c, cik: r[0], name: c.name, debt, g: grade(c, debt), due, w, f, gap: f == null ? null : Math.max(0, w - (c.cash || 0) - 3 * f), asof: r[7], url: SEC + r[9], since: r[10], i: c.interest_ttm > 0 ? c.interest_ttm : null }; }).filter(Boolean);
+    return true; }
+  // interest cover today, and after the 2027 to 2029 debt is refinanced at the chosen rate
+  const rateFor = (x) => x.g === 'strong' || REG.has(x.c.sector) ? rate - (R.R_HY - R.R_IG) : rate;
+  // a borrower already paying more than the chosen rate gets no relief
+  const extra = (x) => x.i > 0 && x.debt > 0 ? Math.min(x.w, x.debt) * Math.max(0, rateFor(x) - x.i / x.debt) : null;
+  const cover = (x, after) => { const e = x.c.ebitda_ttm; return e == null || !(x.i > 0) ? null : e / (after ? x.i + (extra(x) || 0) : x.i); };
+  const cvr = (v) => v == null ? '—' : v <= 0 ? 'Negative' : F.x(v);
+  const nice = (n) => n.replace(/ \/[A-Z ]+\/?$/, '').replace(/,? (Inc\.?|Corp\.?|CORP|INC\.?|L\.P\.|LP|Ltd\.?|LTD\.?|CO|Co\.?|plc|PLC)$/i, '').split(' ').map((w) => w.length > 3 && w === w.toUpperCase() && /^[A-Z]+$/.test(w) ? w[0] + w.slice(1).toLowerCase() : w).join(' ');
+
+  // ----- building blocks -----
+  const part = (id, t) => { const h = el('h2', 'wl-part', t); h.id = 'wl-' + id; body.appendChild(h); jumps.push([id, t]); };
+  const jumps = [];
+  const exh = (label, title, sub) => { exN++; const b = el('div', 'wl-ex ex'); b.append(el('p', 'ex-no', `Exhibit ${exN}  ·  ${label}`), el('h3', 'ex-title', title)); if (sub) b.appendChild(el('p', 'dm-sub', sub)); body.appendChild(b); return b; };
+  const src = (b, t) => { const p = el('p', 'ex-src'); p.append(el('b', null, 'Source: '), document.createTextNode(t)); b.appendChild(p); return p; };
+  const legend = (items) => { const d = el('div', 'wl-lg'); items.forEach(([c, t]) => { const s = el('span'); s.append(el('i', c), document.createTextNode(t)); d.appendChild(s); }); return d; };
+  const head = (box, t, sub) => { box.appendChild(el('h4', 'wl-h4', t)); if (sub) box.appendChild(el('p', 'dm-sub', sub)); };
+  // stacked bar: segs = [[class, value, label]]
+  const bar = (host, name, segs, max, val, extraTxt, tip) => { const r = el('div', 'wl-bar' + (extraTxt != null ? ' wide' : '')), t = el('div', 't'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', `${name}: ${segs.map((s) => `${s[2]} ${F.usd(s[1])}`).join(', ')}; total ${val}`);
+    segs.filter((s) => s[1] > 0).forEach((s) => { const i = el('i', s[0]); i.style.width = `calc(${(100 * s[1] / max).toFixed(3)}% - 2px)`; i.addEventListener('mousemove', (e) => tip.show(e, [name, `${s[2]}: ${F.usd(s[1])}`, `${pc(s[1] / sum(segs, (z) => z[1]))} of ${val}`])); i.addEventListener('mouseleave', () => tip.hide()); t.appendChild(i); });
+    r.append(el('span', null, name), t, el('span', 'v', val)); if (extraTxt != null) r.appendChild(el('span', 'w', extraTxt)); host.appendChild(r); };
+  const cols = (host, data, { fmt, max, name }) => { const c = el('div', 'wl-cols'), x = el('div', 'wl-x'), tip = S.tip(host), top = max || Math.max(...data.map((d) => d.v || 0)); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${name}: ${data.map((d) => `${d.long || d.x} ${fmt(d.v)}`).join(', ')}`);
+    data.forEach((d) => { const q = el('div', d.hi ? 'hi' : ''), i = el('i'); i.style.height = `${(100 * (d.v || 0) / top * 0.86).toFixed(2)}%`; q.append(el('b', null, d.v || d.zero ? fmt(d.v) : ''), i); q.addEventListener('mousemove', (e) => tip.show(e, d.tip || [d.long || d.x, fmt(d.v)])); q.addEventListener('mouseleave', () => tip.hide()); c.appendChild(q); x.appendChild(el('span', null, d.x)); });
+    host.append(c, x); };
+  // sortable table with search-ready rows, "show more" and CSV
+  function table(host, { cols: C, data, sort, page = 15, file, open, note, plain }) {
+    const st = { k: sort[0], d: sort[1], n: page, rows: data }; const wrap = el('div', 'dm-tablewrap'), t = el('table', 'dm-table wl-t' + (open ? '' : ' plain')), th = el('thead'), tr = el('tr'), tb = el('tbody'), foot = el('div', 'wl-foot'), more = el('button', 'dm-btn'), msg = el('span'); more.type = 'button';
+    C.forEach((c) => { const h = el('th', c.num ? 'num' : ''); h.scope = 'col'; if (c.v && !plain) { const b = el('button', null, c.t); b.type = 'button'; if (c.tip) b.title = c.tip; b.addEventListener('click', () => { if (st.k === c.k) st.d = -st.d; else { st.k = c.k; st.d = c.num ? -1 : 1; } draw(); }); h.appendChild(b); } else h.textContent = c.t; h.dataset.k = c.k; tr.appendChild(h); });
+    th.appendChild(tr); t.append(th, tb); wrap.appendChild(t); foot.append(more);
+    const list = () => { const c = C.find((q) => q.k === st.k); if (!c || !c.v || plain) return st.rows; return st.rows.slice().sort((a, b) => { const x = c.v(a), y = c.v(b); if (x == null || x !== x) return 1; if (y == null || y !== y) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * st.d; }); };
+    const draw = () => { const r = list(); tr.querySelectorAll('th').forEach((h) => { const on = h.dataset.k === st.k && !plain; if (on) h.setAttribute('aria-sort', st.d < 0 ? 'descending' : 'ascending'); else h.removeAttribute('aria-sort'); });
+      C.forEach((c, i) => { if (c.dyn) tr.children[i].firstChild.textContent = c.dyn(); });
+      tb.replaceChildren(...r.slice(0, st.n).map((x) => { const q = el('tr'); C.forEach((c) => { const d = el('td', (c.num ? 'num ' : '') + (c.cls ? (typeof c.cls === 'function' ? c.cls(x) || '' : c.cls) : '')); const v = c.f(x); if (v instanceof Node) d.appendChild(v); else d.textContent = v == null ? '—' : v; if (c.sub) { const s = c.sub(x); if (s) d.appendChild(s instanceof Node ? s : el('span', 's', s)); } q.appendChild(d); });
+        if (open) q.addEventListener('click', (e) => { if (!e.target.closest('a')) open(x); }); return q; }));
+      if (!r.length) { const q = el('tr'), d = el('td', 'dm-muted', 'Nothing matches these filters. Widen one of them.'); d.colSpan = C.length; q.appendChild(d); tb.appendChild(q); }
+      more.hidden = r.length <= st.n; more.textContent = `Show ${Math.min(50, r.length - st.n)} more of ${F.int(r.length)}`; };
+    more.addEventListener('click', () => { st.n += 50; draw(); });
+    if (file) { const b = el('button', 'dm-btn', 'Download as CSV'); b.type = 'button'; b.addEventListener('click', () => save(file, C, list(), msg)); foot.appendChild(b); }
+    if (note) foot.appendChild(el('span', null, note)); foot.appendChild(msg); host.append(wrap, foot); draw();
+    return { set: (d) => { st.rows = d; st.n = page; draw(); }, draw }; }
+  let dl = null; try { if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { dl = d; }).catch(() => {}); } catch (e) {}
+  async function save(name, C, list, msg) { const q = (v) => { const s = v == null ? '' : typeof v === 'number' ? String(Math.round(v * 10000) / 10000) : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const cs = C.filter((c) => c.csv !== false), txt = [cs.map((c) => q(c.csvT || c.t)).join(',')].concat(list.map((x) => cs.map((c) => q((c.csv || c.v || c.f)(x))).join(','))).join('\n'), blob = new Blob(['\ufeff' + txt], { type: 'text/csv' });
+    try { if (dl) { await dl.save({ filename: name, data: blob }); msg.textContent = 'Saved.'; }
+      else if (window.claude) msg.textContent = 'Downloads are not available in this view.';
+      else { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = 'Saved.'; } }
+    catch (e) { msg.textContent = e && e.code === 'declined' ? 'Download cancelled.' : 'The file could not be saved here.'; } }
+  const select = (label, opts, on) => { const s = el('select', 'dash-select'); s.setAttribute('aria-label', label); opts.forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s.appendChild(o); }); s.addEventListener('change', on); return s; };
+  const search = (label, on) => { const i = el('input', 'dm-input'); i.type = 'search'; i.placeholder = label; i.setAttribute('aria-label', label); i.addEventListener('input', on); return i; };
+  const gkey = (g) => { const s = el('span'); s.append(el('i', 'wl-key ' + GC[g]), document.createTextNode(GN[g])); return s; };
+
+  // ----- page -----
+  function render() { body.replaceChildren(); jumps.length = 0; exN = 0;
+    const tot = sum(rows, (x) => x.w), G = {}; ['weak', 'mid', 'strong'].forEach((g) => { const r = rows.filter((x) => x.g === g); G[g] = { n: r.length, w: sum(r, (x) => x.w), y: Y.map((_, i) => sum(r, (x) => x.due[i])) }; });
+    const lateY = P.years.filter((y) => y.y === 2031 || y.y === 2032), late = sum(lateY, (y) => y.b90 * y.cost) / sum(lateY, (y) => y.cost), ratio = P.wall.b90 / late;
+    const words = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], times = ratio >= 1.5 && ratio < 10.5 ? words[Math.round(ratio)] : Math.round(ratio);
+    $('wl-h').textContent = `${F.usd(tot)} of listed-company debt falls due from 2027 to 2029, and weak borrowers owe ${F.usd(G.weak.w)} of it. Private credit shows the strain first: loans due by 2029 are marked down about ${times} times as often as loans due in 2031 and 2032.`;
+    const cut = d3.utcFormat('%Y-%m')(d3.utcMonth.offset(new Date(L.through + 'T00:00:00Z'), -6)), fresh = sum(rows.filter((x) => x.asof >= cut), (x) => x.w) / tot;
+    $('wl-as').textContent = `Repayment schedules are the ones each company printed in its latest 10-K or 10-Q; they cover ${pc(L.covered_debt / L.universe_debt)} of listed-company debt, and ${pc(fresh)} of the amount due comes from filings for ${my(cut)} or later. Fund loans are as of ${day(P.asof)}. Banks, insurers and lending funds are left out of the listed total.`;
+    const kl = $('wl-kl'); kl.replaceChildren(); const key = (n, txt, b, id) => { const d = el('div'); d.append(el('div', 'n', n), el('p', null, txt)); const q = el('button', null, b); q.type = 'button'; q.addEventListener('click', () => go(id)); d.appendChild(q); kl.appendChild(d); return d; };
+    key(F.usd(tot), `falls due at ${F.int(rows.length)} listed companies in 2027, 2028 and 2029. Weak borrowers owe ${pc(G.weak.w / tot)} of it.`, 'See the companies', 'listed');
+    key(F.usd(P.wall.cost * M), `of private credit loans fall due in the same years across ${F.int(P.funds)} lending funds. Lenders carry ${pc(P.wall.b90)} of them below 90% of cost.`, 'See the loans', 'private');
+    const k3 = key('', '', 'Test another rate', 'rate');
+
+    // ---- listed companies ----
+    part('listed', 'Listed companies');
+    let b = exh('The wall by year', `Weak borrowers owe ${F.usd(G.weak.y[0])} in 2027, ${F.usd(G.weak.y[1])} in 2028 and ${F.usd(G.weak.y[2])} in 2029`, 'Debt principal falling due in each year. Listed companies are split by credit strength; private credit loans by how their lenders value them today.');
+    const g1 = el('div', 'wl-grid'); b.appendChild(g1); const a1 = el('div'), a2 = el('div'); g1.append(a1, a2);
+    head(a1, `Listed companies, ${F.usd(tot)}`); a1.appendChild(legend([['c1', 'Weak'], ['c2', 'Middle'], ['c3', 'Strong']])); const mx = Math.max(...Y.map((_, i) => sum(rows, (x) => x.due[i]))), t1 = S.tip(a1);
+    Y.forEach((y, i) => bar(a1, String(y), ['weak', 'mid', 'strong'].map((g) => [GC[g], G[g].y[i], GN[g]]), mx, F.usd(sum(rows, (x) => x.due[i])), null, t1));
+    const py = P.years.filter((y) => Y.includes(y.y)), pm = Math.max(...py.map((y) => y.cost)) * M, t2 = S.tip(a2); head(a2, `Private credit funds, ${F.usd(P.wall.cost * M)}`); a2.appendChild(legend([['c1', 'Valued below 80% of cost'], ['c1b', '80% to 90%'], ['c3', '90% or more']]));
+    py.forEach((y) => bar(a2, String(y.y), [['c1', y.b80 * y.cost * M, 'Below 80% of cost'], ['c1b', (y.b90 - y.b80) * y.cost * M, '80% to 90% of cost'], ['c3', (1 - y.b90) * y.cost * M, '90% of cost or more']], pm, F.usd(y.cost * M), null, t2));
+    b.appendChild(el('p', 'dm-sub', 'The two panels use different scales. Weak, middle and strong are this monitor\u2019s own split, from debt against earnings and cash flow against debt. They are not agency ratings.'));
+    src(b, `repayment schedules in 10-K and 10-Q filings of ${F.int(rows.length)} companies; schedules of investments of ${F.int(P.funds)} lending funds. A few listed companies also borrow from these funds, so do not add the two panels.`);
+
+    part('rate', 'What refinancing would cost');
+    b = exh('Refinancing test', '', 'Moves all 2027 to 2029 debt of weak and middling borrowers to the rate you pick and compares interest with trailing EBITDA. Utilities and property companies refinance 2.4 points lower. Companies already paying more than that keep their current rate.'); const rt = b.querySelector('.ex-title');
+    const rw = el('div', 'wl-rate'), lb = el('label', null, 'Refinancing rate'), ri = el('input'), ro = el('output'); ri.type = 'range'; ri.id = 'wl-r'; ri.min = '6'; ri.max = '13'; ri.step = '0.1'; ri.value = (rate * 100).toFixed(1); lb.htmlFor = 'wl-r'; ro.htmlFor = 'wl-r'; rw.append(lb, ri, ro); const rb = el('button', 'dm-btn', `Reset to ${(R.R_HY * 100).toFixed(1)}%`); rb.type = 'button'; rw.appendChild(rb); b.appendChild(rw);
+    const tl = el('div', 'wl-tiles'), cv = el('div', 'wl-grid'), nm = el('p', 'wl-p'); b.append(tl, cv, nm);
+    const base = rows.filter((x) => x.g !== 'strong' && x.w > 0 && cover(x) != null); src(b, `${F.int(base.length)} weak and middling companies with debt due by 2029 and both EBITDA and interest on file. Default rate: 10-year Treasury ${pc(R.RF)} plus the high-yield spread ${pc(R.HY_OAS)}, December 2026.`);
+    const BK = [[-1e9, 1, 'Below 1x', 'c1'], [1, 1.5, '1x to 1.5x', 'c1b'], [1.5, 3, '1.5x to 3x', 'c2'], [3, 1e9, '3x or more', 'c3']];
+    let tbl = null; const test = () => { ro.textContent = (rate * 100).toFixed(1) + '%'; const now = base.map((x) => cover(x)), aft = base.map((x) => cover(x, true)), add = sum(base, (x) => extra(x)), under = (a, v) => a.filter((q) => q < v).length;
+      const nw = base.filter((x, i) => now[i] >= 1 && aft[i] < 1).sort((p, q) => q.w - p.w), z = nw.length;
+      rt.textContent = add > 0 ? `At ${(rate * 100).toFixed(1)}%, refinancing adds ${F.usd(add)} of interest a year, and ${F.int(z)} more ${z === 1 ? 'company' : 'companies'} would stop covering interest from earnings` : `At ${(rate * 100).toFixed(1)}%, refinancing would not add to the interest bill`;
+      tl.replaceChildren(...[[F.usd(add), 'more interest a year for weak and middling borrowers once their 2027 to 2029 debt is refinanced'], [`${F.int(under(now, 1))} to ${F.int(under(aft, 1))}`, 'companies whose EBITDA does not cover interest, now and after'], [`${F.int(under(now, 1.5))} to ${F.int(under(aft, 1.5))}`, 'companies below 1.5x cover, the monitor\u2019s first warning level, now and after']].map(([n, t]) => { const d = el('div'); d.append(el('b', null, n), el('span', null, t)); return d; }));
+      const c1 = el('div'), tp = S.tip(c1); head(c1, 'Companies by interest cover', 'EBITDA over interest, number of companies.'); c1.appendChild(legend(BK.map((k) => [k[3], k[2]])));
+      [['Now', now], ['After', aft]].forEach(([n, a]) => { const r = el('div', 'wl-bar'), t = el('div', 't'), c = BK.map((k) => a.filter((q) => q >= k[0] && q < k[1]).length); r.setAttribute('role', 'img'); r.setAttribute('aria-label', `${n}: ${BK.map((k, i) => `${k[2]} ${c[i]}`).join(', ')}`); BK.forEach((k, i) => { if (!c[i]) return; const s = el('i', k[3]); s.style.width = `calc(${100 * c[i] / a.length}% - 2px)`; s.addEventListener('mousemove', (e) => tp.show(e, [n, `${k[2]}: ${F.int(c[i])} companies`])); s.addEventListener('mouseleave', () => tp.hide()); t.appendChild(s); }); r.append(el('span', null, n), t, el('span', 'v', F.int(a.length))); c1.appendChild(r); });
+      const c2 = el('div'); head(c2, 'Largest companies pushed below 1x', z ? 'Ranked by debt due in 2027 to 2029. Select one to open its file.' : 'None at this rate.'); const ul = el('ul', 'dm-tracker'); nw.slice(0, 6).forEach((x) => { const li = el('li'); li.style.cursor = 'pointer'; li.append(el('span', 'b'), el('span', 't', `${nice(x.name)}: ${F.usd(x.w)} due, cover ${cvr(cover(x))} to ${cvr(cover(x, true))}`)); li.addEventListener('click', () => { S.open(x.cik); window.scrollTo(0, 0); }); ul.appendChild(li); }); c2.appendChild(ul); cv.replaceChildren(c1, c2);
+      k3.querySelector('.n').textContent = F.usd(add); k3.querySelector('p').textContent = `more interest a year if weak and middling borrowers refinance at ${(rate * 100).toFixed(1)}%. ${F.int(z)} more companies would stop covering interest from earnings.`; if (tbl) tbl.draw(); };
+    ri.addEventListener('input', () => { rate = +ri.value / 100; test(); }); rb.addEventListener('click', () => { rate = R.R_HY; ri.value = (rate * 100).toFixed(1); test(); });
+
+    const big = rows.filter((x) => x.g === 'weak').sort((p, q) => q.w - p.w), top5 = sum(big.slice(0, 5), (x) => x.w);
+    b = exh('Company by company', `Five weak borrowers owe ${pc(top5 / G.weak.w)} of the weak group\u2019s wall: ${big.slice(0, 4).map((x) => nice(x.name)).join(', ')} and ${nice(big[4].name)}`, '\u201cFunding gap\u201d is what is due from 2027 to 2029 less cash today and three years of free cash flow at the current pace. A company burning cash has to fund that too. Select a row to open the company.');
+    const fl = el('div', 'dm-filters'), all = rows.filter((x) => x.w >= 1e6), fsel = () => { const q = fq.value.trim().toLowerCase(), g = fg.value, s = fs.value, m = +fm.value; tbl.set(all.filter((x) => (g === 'all' || x.g === g || (g === 'wm' && x.g !== 'strong')) && (!s || x.c.sector === s) && x.w >= m && (!q || x.name.toLowerCase().includes(q) || (x.c.ticker || '').toLowerCase().includes(q)))); };
+    const fq = search('Search ticker or company', fsel), fg = select('Credit strength', [['weak', 'Weak'], ['wm', 'Weak and middle'], ['all', 'All']], fsel), fs = select('Sector', [['', 'All sectors']].concat([...new Set(all.map((x) => x.c.sector))].sort().map((s) => [s, s])), fsel), fm = select('Debt due by 2029', [['0', 'Any amount due'], ['50000000', '$50M or more due'], ['250000000', '$250M or more due'], ['1000000000', '$1B or more due']], fsel); fl.append(fq, fg, fs, fm); b.appendChild(fl);
+    tbl = table(b, { data: all.filter((x) => x.g === 'weak'), sort: ['w', -1], page: 20, file: 'debt-wall-listed-companies.csv', open: (x) => { S.open(x.cik); window.scrollTo(0, 0); }, cols: [
+      { k: 'n', t: 'Company', v: (x) => x.name, f: (x) => x.name, sub: (x) => [x.c.ticker, x.c.sector].filter(Boolean).join(', ') },
+      { k: 'w', t: 'Total due', num: 1, v: (x) => x.w, f: (x) => F.usd(x.w), sub: (x) => x.debt ? `${pc(Math.min(1, x.w / x.debt), 0)} of debt` : '', csvT: 'Due 2027 to 2029 (US$)' },
+      ...Y.map((y, i) => ({ k: 'y' + y, t: String(y), num: 1, v: (x) => x.due[i], f: (x) => x.due[i] ? F.usd(x.due[i]) : '—', csvT: `Due ${y} (US$)` })),
+      { k: 'c', t: 'Cash', csvT: 'Cash (US$)', num: 1, v: (x) => x.c.cash, f: (x) => F.usd(x.c.cash) },
+      { k: 'f', t: 'Free cash flow, 12 months', csvT: 'Free cash flow, 12 months (US$)', num: 1, v: (x) => x.f, f: (x) => F.usd(x.f), cls: (x) => x.f < 0 ? 'r' : '' },
+      { k: 'r', t: 'Funding gap', csvT: 'Funding gap (US$)', num: 1, v: (x) => x.gap, f: (x) => x.gap == null ? '—' : x.gap ? F.usd(x.gap) : 'Covered' },
+      { k: 'v', t: 'Cover now', num: 1, v: (x) => cover(x), f: (x) => cvr(cover(x)), cls: (x) => cover(x) != null && cover(x) < 1 ? 'r' : '' },
+      { k: 'a', t: 'Cover after', csvT: 'Cover at the chosen refinancing rate', dyn: () => `Cover at ${(rate * 100).toFixed(1)}%`, num: 1, v: (x) => cover(x, true), f: (x) => cvr(cover(x, true)), cls: (x) => cover(x, true) != null && cover(x, true) < 1 ? 'r' : '' },
+      { k: 't', t: 'Stage', v: (x) => x.c.stage_n, f: (x) => { const p = el('span', 'dm-pill' + (DMSTAGE.sev(x.c) ? ' red' : ''), x.c.tier); return p; }, csv: (x) => x.c.tier },
+      { k: 'g', t: 'Credit', cls: 'nw', v: (x) => ({ weak: 0, mid: 1, strong: 2 })[x.g], f: (x) => gkey(x.g), csv: (x) => GN[x.g] },
+      { k: 's', t: 'Schedule as of', cls: 'nw', v: (x) => x.asof, f: (x) => link(x.url, day(x.asof)), sub: (x) => x.since ? `New debt ${day(x.since)}` : '', csv: (x) => x.asof }] });
+    src(b, `each company\u2019s own repayment schedule, linked in the last column, with cash, cash flow and earnings from the monitor. \u201cNew debt\u201d marks an 8-K on new borrowing after the schedule date, so part of that wall may already be refinanced.`);
+    test();
+
+    const bs = {}; rows.forEach((x) => { const k = x.c.sector || 'Unclassified', q = bs[k] = bs[k] || { k, weak: 0, mid: 0, strong: 0, t: 0 }; q[x.g] += x.w; q.t += x.w; }); const sc = Object.values(bs).sort((p, q) => q.weak - p.weak).slice(0, 14);
+    b = exh('By sector', `${sc[0].k} and ${sc[1].k} hold ${pc((sc[0].weak + sc[1].weak) / G.weak.w)} of what weak borrowers must repay by 2029`, 'Debt due in 2027 to 2029 at listed companies, sectors ranked by the amount weak borrowers owe.'); b.appendChild(legend([['c1', 'Weak'], ['c2', 'Middle'], ['c3', 'Strong']])); const sh = el('div'); sh.style.position = 'relative'; b.appendChild(sh); const t3 = S.tip(sh), sm = Math.max(...sc.map((q) => q.t));
+    sc.forEach((q) => bar(sh, q.k, ['weak', 'mid', 'strong'].map((g) => [GC[g], q[g], GN[g]]), sm, F.usd(q.t), `${pc(q.weak / q.t, 0)} weak`, t3)); src(b, 'same schedules as above.');
+
+    // ---- private credit ----
+    part('private', 'Private credit');
+    b = exh('Where the marks are low', `Loans due from 2027 to 2029 are ${pc(P.wall.cost / P.total.cost, 0)} of the funds\u2019 loans but ${pc(P.wall.b90 * P.wall.cost / (P.total.b90 * P.total.cost), 0)} of those valued below 90% of cost`, `${F.int(P.loans)} loans in ${F.int(P.funds)} funds, ${F.usd(P.total.fv * M)} at fair value. A mark is fair value as a share of what the loan cost the fund.`);
+    const g3 = el('div', 'wl-grid three'); b.appendChild(g3); const c1 = el('div'), c2 = el('div'), c3 = el('div'); g3.append(c1, c2, c3); const p1 = (v) => (v * 100).toFixed(v < 0.0995 ? 1 : 0) + '%';
+    head(c1, 'By year the loan is due', 'Share valued below 90% of cost.'); cols(c1, P.years.filter((y) => y.y >= 2027 && y.y <= 2033).map((y) => ({ x: `\u2019${String(y.y).slice(2)}`, long: String(y.y), v: y.b90, hi: y.y <= 2029, tip: [`Due ${y.y}: ${F.usd(y.cost * M)}`, `Below 90% of cost: ${p1(y.b90)}`, `Below 80%: ${p1(y.b80)}`, `On non-accrual: ${p1(y.na)}`, `Some interest in kind: ${p1(y.pik)}`] })), { fmt: p1, name: 'Share of loans below 90% of cost by year due' });
+    head(c2, 'By year the loan was made', `Share below 90%, for the ${pc(P.vint_known, 0)} of loans with a start date.`); cols(c2, P.vint.map((y) => ({ x: `\u2019${String(y.y).slice(2)}`, long: String(y.y), v: y.b90, hi: y.y === 2021 || y.y === 2022, tip: [`Made in ${y.y}: ${F.usd(y.cost * M)}`, `Below 90% of cost: ${p1(y.b90)}`, `On non-accrual: ${p1(y.na)}`] })), { fmt: p1, name: 'Share of loans below 90% of cost by year made' });
+    const T0 = P.trend.prior, T1 = P.trend.now, mo = d3.utcMonth.count(new Date(P.prior + 'T00:00:00Z'), new Date(P.asof + 'T00:00:00Z')); head(c3, `${({ 3: 'Three', 6: 'Six', 9: 'Nine', 12: 'Twelve' })[mo] || mo} months to ${d3.utcFormat('%B %Y')(new Date(P.asof + 'T00:00:00Z'))}`, `Same ${F.int(P.trend.funds)} funds at both dates, share of loan cost.`); const tt = el('table', 'dm-table wl-t plain'), h = el('tr'); ['', my(P.prior.slice(0, 7)), my(P.asof.slice(0, 7))].forEach((t, i) => { const q = el('th', i ? 'num' : '', t); q.scope = 'col'; h.appendChild(q); }); const thh = el('thead'), tbb = el('tbody'); thh.appendChild(h);
+    [['Valued below 90% of cost', 'b90'], ['Valued below 80% of cost', 'b80'], ['On non-accrual', 'na'], ['Some interest paid in kind', 'pik']].forEach(([t, k]) => { const r = el('tr'); r.append(el('td', null, t), el('td', 'num', p1(T0[k])), el('td', 'num' + (T1[k] > T0[k] * 1.1 ? ' r' : ''), p1(T1[k]))); tbb.appendChild(r); }); tt.append(thh, tbb); c3.appendChild(tt);
+    src(b, `schedules of investments in the funds\u2019 10-Q and 10-K filings, ${day(P.asof)} and ${day(P.prior)}. Joint ventures, equity and undrawn commitments are left out. These funds hold only part of the private credit market.`);
+
+    const ind = P.sectors.filter((s) => s.name !== 'Not stated'), bigI = ind.filter((s) => s.cost > 20000).sort((p, q) => q.b90 - p.b90), dueI = ind.slice().sort((p, q) => q.due - p.due)[0];
+    b = exh('By industry', `${bigI[0].name} has the most marked-down loans (${p1(bigI[0].b90)} below 90% of cost); ${dueI.name.toLowerCase()} has the most coming due (${F.usd(dueI.due * M)} by 2029)`, 'Industries as the funds label them, grouped. Software includes IT services and health technology where the fund says so.');
+    const pt = (k, t, tip) => ({ k, t, tip, num: 1, v: (s) => s[k], f: (s) => p1(s[k]) }); table(b, { data: P.sectors, sort: ['cost', -1], page: 20, file: 'debt-wall-private-credit-industries.csv', cols: [{ k: 'name', t: 'Industry', v: (s) => s.name, f: (s) => s.name }, { k: 'cost', t: 'Loans at cost', num: 1, v: (s) => s.cost * M, f: (s) => F.usd(s.cost * M) }, { k: 'due', t: 'Due 2027 to 2029', num: 1, v: (s) => s.due * M, f: (s) => F.usd(s.due * M), sub: (s) => pc(s.due / s.cost, 0) + ' of loans' }, pt('b90', 'Below 90% of cost'), pt('b80', 'Below 80%'), pt('na', 'On non-accrual', 'The fund has stopped booking interest'), pt('pik', 'Some interest in kind', 'Interest added to the loan instead of paid in cash')] });
+    src(b, 'same fund filings.');
+
+    const pl = P.list.map((r) => ({ n: r[0], s: r[1], k: r[2], c: r[3] * M, f: r[4] * M, m: r[5] / 100, lo: r[6] / 100, hi: r[7] / 100, d: r[8], na: r[9] / 100, pik: r[10] / 100, by: r[11] }));
+    b = exh('Private borrowers to watch', `${F.int(pl.length)} borrowers owe these funds ${F.usd(sum(pl, (x) => x.c))} due by 2029 that is marked below 90% of cost or has stopped paying`, 'Borrowers owing the funds $25M or more. Most are private companies that never file accounts, so a lender\u2019s mark is often the only public sign.');
+    const f2 = el('div', 'dm-filters'); b.appendChild(f2); let tb2 = null; const go2 = () => { const q = bq.value.trim().toLowerCase(), s = bi.value; tb2.set(pl.filter((x) => (!s || x.s === s) && (!q || (x.n + ' ' + x.by).toLowerCase().includes(q)))); }, bq = search('Search borrower or lender', go2), bi = select('Industry', [['', 'All industries']].concat([...new Set(pl.map((x) => x.s))].sort().map((s) => [s, s])), go2); f2.append(bq, bi);
+    tb2 = table(b, { data: pl, sort: ['c', -1], page: 15, file: 'debt-wall-private-borrowers.csv', cols: [{ k: 'n', t: 'Borrower', v: (x) => x.n, f: (x) => x.n, sub: (x) => x.s }, { k: 'k', t: 'Lending funds', num: 1, v: (x) => x.k, f: (x) => F.int(x.k) }, { k: 'by', t: 'Largest holders', f: (x) => x.by.split('; ').slice(0, 2).join(', '), csv: (x) => x.by, cls: 'txt' }, { k: 'c', t: 'Owed, at cost', num: 1, v: (x) => x.c, f: (x) => F.usd(x.c) }, { k: 'f', t: 'Fair value', num: 1, v: (x) => x.f, f: (x) => F.usd(x.f) }, { k: 'm', t: 'Mark', num: 1, v: (x) => x.m, f: (x) => pc(x.m, 0), sub: (x) => x.k > 1 && x.hi - x.lo > 0.02 ? `${pc(x.lo, 0)} to ${pc(x.hi, 0)}` : '', cls: (x) => x.m < 0.8 ? 'r' : '' }, { k: 'd', t: 'Main due date', v: (x) => x.d, f: (x) => my(x.d), cls: 'nw' }, { k: 'na', t: 'On non-accrual', num: 1, v: (x) => x.na, f: (x) => x.na ? pc(x.na, 0) : 'No', cls: (x) => x.na >= 0.5 ? 'r' : '' }, { k: 'pik', t: 'Interest in kind', num: 1, v: (x) => x.pik, f: (x) => x.pik ? pc(x.pik, 0) : 'No' }] });
+    src(b, 'same fund filings. Where several funds lend to one borrower the range of their marks is shown under the average. Names are matched by text, so one group can appear under two legal names.');
+
+    const ft = P.fund.map((r) => ({ n: r[0], l: r[1] * M, d: r[2] / 100, m: r[3] / 100, b: r[4] / 100, p: r[5] / 100, a: r[6] / 100, s: r[7] / 100, u: SEC + r[8] })), t30 = ft.slice(0, 30), hiF = t30.slice().sort((p, q) => q.a - p.a);
+    b = exh('Fund by fund', `Strain differs by manager: among the 30 largest funds, non-accruals run from ${p1(hiF[29].a)} to ${p1(hiF[0].a)} of loans (${hiF[0].n})`, `The ${F.int(ft.length)} funds with $100M or more of loans.`);
+    const f3 = el('div', 'dm-filters'); b.appendChild(f3); let tb3 = null; const fq3 = search('Search fund', () => { const q = fq3.value.trim().toLowerCase(); tb3.set(ft.filter((x) => x.n.toLowerCase().includes(q))); }); f3.appendChild(fq3); const pf = (k, t) => ({ k, t, num: 1, v: (x) => x[k], f: (x) => p1(x[k]) });
+    tb3 = table(b, { data: ft, sort: ['l', -1], page: 12, file: 'debt-wall-lending-funds.csv', cols: [{ k: 'n', t: 'Fund', v: (x) => x.n, f: (x) => link(x.u, x.n), csv: (x) => x.n }, { k: 'l', t: 'Loans, fair value', num: 1, v: (x) => x.l, f: (x) => F.usd(x.l) }, { ...pf('d', 'Due 2027 to 2029'), f: (x) => pc(x.d, 0) }, { k: 'm', t: 'Average mark', num: 1, v: (x) => x.m, f: (x) => (x.m * 100).toFixed(1) + '%' }, pf('b', 'Below 90% of cost'), pf('a', 'On non-accrual'), pf('p', 'Some interest in kind'), { ...pf('s', 'Software'), f: (x) => pc(x.s, 0) }] });
+    src(b, 'same fund filings; select a fund to open its filing. Shares are of loan cost, so they can differ from the figure a fund prints for its whole portfolio.');
+
+    // ---- defaults and deals ----
+    part('defaults', 'Defaults and debt deals'); const bn = E.months.length, yr = (k) => E.months.map((m, i) => [m, E.bankruptcies[i]]).slice(Math.max(0, bn - 12 * k), bn - 12 * (k - 1)), nb = sum(yr(1), (x) => x[1]), pb = sum(yr(2), (x) => x[1]), nd = sum(yr(1).slice(-2), (x) => x[1]);
+    b = exh('Bankruptcies by month', `${F.int(nb)} SEC-registered companies reported a bankruptcy in the last twelve months, against ${F.int(pb)} in the twelve months before; ${F.int(nd)} came in the last two`, 'First 8-K under Item 1.03 (bankruptcy or receivership) for each case. Parent and subsidiary count once.');
+    const g4 = el('div', 'wl-grid'); b.appendChild(g4); const mm = Math.max(...E.bankruptcies); [2, 1].forEach((k) => { const d = el('div'), y = yr(k); g4.appendChild(d); head(d, `${my(y[0][0])} to ${k === 1 ? day(E.through) : my(y[y.length - 1][0])}`); cols(d, y.map(([m, v], i) => ({ x: my(m)[0], long: my(m), v, zero: 1, hi: k === 1 && i >= y.length - 2, tip: [my(m), `${v} ${v === 1 ? 'company' : 'companies'}`].concat(E.cases.filter((c) => c[0].startsWith(m)).slice(0, 7).map((c) => c[1])) })), { fmt: (v) => F.int(v), max: mm, name: `Bankruptcies, ${my(y[0][0])} to ${my(y[y.length - 1][0])}` }); });
+    const m0 = yr(1)[0][0], cs = E.cases.filter((c) => c[0] >= m0), dd = el('details'), ul = el('ul', 'wl-cases'); dd.appendChild(el('summary', null, `List the ${F.int(cs.length)} cases of the last twelve months`)); cs.forEach((c) => { const li = el('li'); li.append(link(c[3], c[1]), el('span', null, `, ${c[2]}, ${day(c[0])}`)); ul.appendChild(li); }); dd.appendChild(ul); b.appendChild(dd);
+    src(b, `SEC EDGAR full-text search, through ${day(E.through)}. Counts only companies that file with the SEC, so it is far below totals that include private companies.`);
+    const pr = E.deals.filter((d) => d[4]); b = exh('Out-of-court debt deals', `${F.int(E.deals.length)} debt deals read from filings since ${my(E.deals[E.deals.length - 1][0].slice(0, 7))}; ${pr.length === 2 ? 'two' : F.int(pr.length)} state a price below par`, 'Support agreements, exchanges and extensions that change terms for lenders, newest first.');
+    table(b, { data: E.deals, sort: ['', 1], page: 20, plain: 1, file: 'debt-wall-debt-deals.csv', cols: [{ k: 'n', t: 'Company', f: (d) => link(d[5], d[1]), csv: (d) => d[1] }, { k: 'd', t: 'Date', cls: 'nw', f: (d) => day(d[0]), csv: (d) => d[0] }, { k: 'k', t: 'Type', f: (d) => d[2] }, { k: 'w', t: 'What was agreed', f: (d) => d[3], cls: 'txt' }, { k: 'p', t: 'Price disclosed', f: (d) => d[4] || 'Not stated', cls: (d) => d[4] ? 'txt r' : 'txt' }] });
+    src(b, 'company 8-K filings, each opened and read; select a company to open its filing. The list is hand-checked and not complete: it covers deals found by searching 8-Ks for support agreements, exchanges and liability management wording.');
+
+    // ---- AI borrowing ----
+    part('ai', 'AI borrowing'); const ai = E.ai.map((r) => ({ n: r[0], cik: r[1], d0: r[2], v0: r[3] * M, d1: r[4], v1: r[5] * M, c0: r[6] * M, c1: r[7] * M })), s0 = sum(ai, (x) => x.v0), s1 = sum(ai, (x) => x.v1);
+    b = exh('Debt of the AI builders', `Seven companies building AI capacity took their debt from ${F.usd(s0)} to ${F.usd(s1)} in a year`, 'Borrowings on the balance sheet at the latest quarter and a year earlier. Leases and off-balance-sheet data centre financing are not included.');
+    b.appendChild(legend([['c2', 'A year earlier'], ['c4', 'Latest quarter']])); const ah = el('div'); ah.style.position = 'relative'; b.appendChild(ah); const am = Math.max(...ai.map((x) => x.v1)), t5 = S.tip(ah);
+    ai.sort((p, q) => q.v1 - p.v1).forEach((x) => { const r = el('div', 'wl-bar wide'), t = el('div'); r.style.cursor = 'pointer'; r.setAttribute('role', 'img'); r.setAttribute('aria-label', `${x.n}: ${F.usd(x.v0)} to ${F.usd(x.v1)}`); [['c2', x.v0], ['c4', x.v1]].forEach(([c, v]) => { const i = el('i', c); i.style.cssText = `display:block;height:10px;margin:2px 0;border-radius:0 4px 4px 0;width:${Math.max(0.4, 100 * v / am)}%`; t.appendChild(i); });
+      r.append(el('span', null, x.n), t, el('span', 'v', F.usd(x.v1)), el('span', 'w', x.v1 >= x.v0 * 2 ? `${(x.v1 / x.v0).toFixed(1)}x` : `${x.v1 >= x.v0 ? '+' : '\u2212'}${Math.abs(100 * (x.v1 / x.v0 - 1)).toFixed(0)}%`)); r.addEventListener('mousemove', (e) => t5.show(e, [x.n, `Debt ${day(x.d0)}: ${F.usd(x.v0)}`, `Debt ${day(x.d1)}: ${F.usd(x.v1)}`, `Capex, 12 months: ${F.usd(x.c0)} to ${F.usd(x.c1)}`])); r.addEventListener('mouseleave', () => t5.hide()); r.addEventListener('click', () => { S.open(x.cik); window.scrollTo(0, 0); }); ah.appendChild(r); });
+    b.appendChild(el('p', 'wl-p', `Their capital spending rose from ${F.usd(sum(ai, (x) => x.c0))} to ${F.usd(sum(ai, (x) => x.c1))} over the same twelve months; the extra debt equals ${pc((s1 - s0) / sum(ai, (x) => x.c1), 0)} of that spending.`));
+    src(b, `balance sheets and cash flow statements in SEC filings for periods to ${day(ai.map((x) => x.d1).sort().pop())}. CoreWeave is shown at principal owed.`);
+
+    // ---- Oaktree ----
+    part('oaktree', 'What Oaktree watches');
+    const OK = 'https://www.world-today-news.com/oaktree-sees-biggest-debt-wall-ever-predicts-uptick-defaults/', IO = 'https://ionanalytics.com/insights/debtwire/oaktrees-head-of-north-america-expects-rising-corporate-distress-and-opportunistic-lending/', LT = 'https://www.sec.gov/Archives/edgar/data/0001872371/000119312526504338/d192166dex99a1vii.htm';
+    const AW = 'https://www.alternativeswatch.com/2026/06/12/oaktree-distressed-credit-refinancing-pressure/';
+    const W = [['Size of the wall to 2029', 'About $1.7 trillion of US junk debt due over three years, the most in its 31 years', OK, 'Per company, flagged names only', 'Partly', 'Exhibits 1 and 3: listed companies and lending funds, not every private borrower'],
+      ['Credit quality of what is due', 'About 70% rated B- or lower', OK, 'No', 'Partly', 'Exhibits 1, 3 and 4, on our own weak, middle and strong split; agency ratings need a paid feed'],
+      ['Direct loans', 'About half of the wall', OK, 'No', 'Partly', `Exhibits 5 to 8: the part held by ${F.int(P.funds)} funds that report to the SEC`],
+      ['Cost of refinancing', 'Borrowers from the low-rate years now face much higher funding costs', IO, 'Per company', 'Yes', 'Exhibit 2, with a rate you can move'],
+      ['Interest cover', 'Median cover of 2.2x in one of its lending funds', LT, 'Blank for more than half of borrowers', 'Yes', 'Exhibits 2 and 3, before and after refinancing'],
+      ['Interest paid in kind', 'Its fund collects 98% of interest in cash', LT, 'No', 'Yes', 'Exhibits 5 to 8'],
+      ['Loans that stopped paying', 'Non-accruals of about 0.10% of its fund', LT, 'No', 'Yes', 'Exhibits 5 to 8'],
+      ['When the loan was made', 'Businesses financed in 2021 and 2022 are the ones squeezed', LT, 'No', 'Partly', `Exhibit 5, for the ${pc(P.vint_known, 0)} of loans with a start date`],
+      ['Spread between managers and sectors', 'Expects results to differ by borrower, sector, vintage and manager', LT, 'By listed sector only', 'Yes', 'Exhibits 4, 6 and 8'],
+      ['Defaults and bankruptcies', 'Expects defaults to keep rising in 2027', IO, 'Flags per company', 'Yes', 'Exhibit 9, counted by month'],
+      ['Debt deals and recoveries', 'Out-of-court deals leave lenders with lower recoveries', IO, 'Only inside the stage', 'Partly', 'Exhibit 10; recovery rates need a paid source'],
+      ['AI borrowing', 'More than $500 billion of AI-related debt expected next year', IO, 'No', 'Yes', 'Exhibit 11, seven companies'],
+      ['Debt trading at distressed prices', 'Counted more than $200 billion of corporate debt priced below 90 cents and yielding over 15%', AW, 'No', 'No', 'Bond and loan prices need a live market data feed']];
+    const no = W.filter((w) => w[4] === 'No').length, some = W.filter((w) => w[4] === 'Partly').length, num = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+    b = exh('Checklist', `The monitor now tracks ${W.length - no} of the ${W.length} things Oaktree says it watches, ${num[some] || some} of them only in part`, 'Taken from Oaktree interviews reported in June and December 2026 and a letter from one of its funds dated 21 December 2026, in our words.');
+    table(b, { data: W, sort: ['', 1], page: 20, plain: 1, cols: [{ k: 'a', t: 'What Oaktree watches', f: (w) => w[0] }, { k: 'b', t: 'What it has said', f: (w) => link(w[2], w[1]), cls: 'txt' }, { k: 'c', t: 'Monitor before', f: (w) => w[3] }, { k: 'd', t: 'Now', f: (w) => el('span', w[4] === 'Yes' ? 'wl-yes' : w[4] === 'Partly' ? 'wl-part-y' : 'wl-no', w[4]) }, { k: 'e', t: 'Where', f: (w) => w[5], cls: 'txt' }] });
+    src(b, 'World Today News on Oaktree\u2019s December 2026 Bloomberg interview; ION Analytics, 11 December 2026; Alternatives Watch, 12 June 2026; Oaktree fund letter filed with the SEC. Oaktree has no link to this monitor.');
+
+    // ---- method ----
+    part('method', 'How this page is built'); b = el('div', 'wl-ex'); body.appendChild(b);
+    [`Listed companies. Each company prints a table of when its debt principal falls due. The page reads that table from the latest 10-K or 10-Q that has one and places each amount in the calendar year where most of the fiscal year falls, so at companies whose year ends in spring an amount can sit a year early. Where a company prints no table, the maturities in its debt note are used instead. Where the data labels disagree with the printed table, the printed table is used. ${F.int(L.universe - L.rows.length)} borrowers, some as large as Amazon, Alphabet and Pfizer, have no year-by-year table the page could read and are missing, along with banks, insurers, lending funds, mortgage lenders and subsidiaries that report with a listed parent.`,
+      'A schedule is a snapshot. Debt refinanced after the filing date still shows in its old year until the next filing, which is why the table flags new borrowing since then.',
+      `Weak, middle and strong. Two tests: debt against EBITDA (weak above 6.5x, strong at 3.5x or less) and operating cash flow against debt (weak below 8%, strong at 25% or more), with looser limits for utilities and property. Weak means failing both, failing one while burning cash, or being in default or restructuring. A manufacturer that does not split out its finance arm on the balance sheet (Deere, for example) looks more indebted than it is, and a company that has just made a large purchase looks weaker until a full year of the new earnings is in (Keurig Dr Pepper in 2026, for example).`,
+      `Debt and interest. The same figures as on the rest of the monitor. Debt comes from SEC\u2019s summary data, and from the lines of the company\u2019s own balance sheet where that data misses or double counts one, which is the case for ${F.int(dash.data('companies').data.filter((c) => c.debt_src).length)} companies. Floor plans, rental fleets and finance arms that the balance sheet shows separately are left out.`,
+      'Updates. Every US business day the page picks up new repayment schedules, new borrowing and bankruptcies from the filings of the day before. The fund loans change once a quarter, when at least 85% of the funds have filed. Debt deals are added once a week after each filing has been read.',
+      'Private credit. Every loan line in the funds\u2019 schedules of investments, with due dates, interest in kind and non-accrual notes read from the filing. Marks compare fair value with cost, so a loan bought at a discount can look healthier than its face value suggests. Undated loans and loans already past due are left out of the year counts.',
+      'Nothing here is investment advice. Open the linked filing before relying on a number.'].forEach((t) => { const i = t.indexOf('. '), p = el('p', 'wl-p'), short = i > 0 && i < 34; if (short) { p.append(el('b', null, t.slice(0, i + 1)), document.createTextNode(t.slice(i + 1))); } else p.textContent = t; b.appendChild(p); });
+
+    const nav = $('wl-jump'); nav.replaceChildren(...jumps.map(([id, t]) => { const q = el('button', null, t); q.type = 'button'; q.addEventListener('click', () => go(id)); return q; })); nav.hidden = false; }
+  const go = (id) => { const h = $('wl-' + id); if (h) h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+  const fail = (e) => { console.error('debt wall', e); state = 0; lp = null; $('wl-h').textContent = 'The debt wall could not be loaded. Refresh the page to try again.'; };
+  async function start() { if (state) return; state = 1; try { const r = await Promise.all([listed(), get('wall_private.json'), get('wall_events.json')]); P = r[1]; E = r[2]; if (join()) { render(); state = 2; } else state = 3; } catch (e) { fail(e); } }
+  dash.onData(() => { if (state === 3 && dash.data('companies').status === 'ok') { try { if (join()) { render(); state = 2; } } catch (e) { fail(e); } } });
+  const prev = S.showTab; S.showTab = (t) => { prev(t); if (t === 'wall') start(); }; window.addEventListener('hashchange', () => { if (location.hash === '#wall') start(); }); if ((location.hash || '') === '#wall') S.showTab('wall');
 })();
 
 </script>
